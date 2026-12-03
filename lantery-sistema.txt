@@ -1,0 +1,987 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lantery | Qualidade de Soldagem</title>
+<style>
+:root{--navy:#102653;--blue:#2456a6;--bg:#f3f5f9;--ink:#1b2638;--muted:#6d788a;--line:#dfe5ee;--green:#198754;--red:#c43d4b}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px Arial,sans-serif;color:var(--ink)}header{background:linear-gradient(110deg,#0c2049,#244f98);color:white;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:27px;font-weight:900;font-style:italic}.brand span{color:#e64b5b}.wrap{max-width:1450px;margin:auto;padding:18px}.notice{background:#fff8e8;border:1px solid #efd99f;padding:11px;border-radius:8px;font-size:12px;margin-bottom:14px;color:#725414}nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}button{border:0;border-radius:8px;padding:10px 13px;background:#e7ecf4;color:#263b60;font-weight:bold;cursor:pointer}button.active,.primary{background:var(--blue);color:white}.danger{background:#fff0f1;color:#a52c3a}.panel,.kpi{background:white;border:1px solid var(--line);border-radius:11px;padding:16px;margin-bottom:15px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.kpi label{font-size:11px;color:var(--muted)}.kpi strong{display:block;font-size:25px;color:var(--navy);margin:6px 0}h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:17px 0 9px}.muted,.note{color:var(--muted);font-size:11px}.formgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}label{font-size:11px;font-weight:bold;color:#526078;display:block;margin-bottom:5px}input,select{width:100%;padding:10px;border:1px solid #ccd5e2;border-radius:7px;min-height:38px;background:white}.calc{background:#edf5ff;border:1px solid #cdddf4;border-radius:9px;padding:12px;display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}.calc strong{font-size:24px;color:#173f80}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.defects{display:grid;grid-template-columns:1fr 1fr;gap:12px}.group{border:1px solid var(--line);border-radius:8px;overflow:hidden}.group h3{margin:0;padding:10px;background:#edf1f7}.items{padding:9px}.item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px;border-bottom:1px solid #edf0f4;font-size:11px}.item input{width:68px;min-height:30px;padding:4px;text-align:center}table{border-collapse:collapse;width:100%;font-size:11px;white-space:nowrap}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left}th{background:#edf1f7}.tablewrap{overflow:auto;max-height:430px}.barrow{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:11px}.barname{width:190px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis}.track{height:12px;background:#edf0f5;border-radius:9px;flex:1;overflow:hidden;min-width:90px}.fill{height:100%;background:#2d5eaa}.fill.red{background:#c64b58}.fill.amber{background:#d97706}.barval{width:165px;text-align:right;flex-shrink:0}.hidden{display:none!important}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.tag{background:#eaf0fb;color:#244c91;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:bold}@media(max-width:850px){.kpis,.formgrid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.barname{width:130px}.barval{width:130px}}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#dbe4f5}
+.sync .dot{width:9px;height:9px;border-radius:50%;background:#8ea3c6;display:inline-block}
+.sync.on .dot{background:#4ddc86;box-shadow:0 0 8px #4ddc86}
+.sync.off .dot{background:#ff6b7a}
+.ghost{background:rgba(255,255,255,.14);color:white}
+.critstrip{background:linear-gradient(90deg,#a52331,#c43d4b);color:white;padding:12px 14px;border-radius:10px;margin-bottom:14px;font-weight:bold;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.critstrip .pulse{width:11px;height:11px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}
+.andonboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.andoncard{border-radius:12px;padding:14px;color:white;background:#198754;box-shadow:0 2px 8px rgba(16,38,83,.12);min-height:132px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:transform .15s}
+.andoncard:hover{transform:translateY(-2px)}
+.andoncard.red{background:linear-gradient(140deg,#8f1f2c,#c43d4b)}
+.andoncard.amber{background:linear-gradient(140deg,#a8700f,#e0a020)}
+.andoncard.gray{background:linear-gradient(140deg,#556074,#79859b)}
+.andoncard h3{margin:0;font-size:16px;color:white}
+.andoncard .big{font-size:30px;font-weight:900}
+.andoncard .sub{font-size:11px;opacity:.92}
+.andoncard.blink{animation:blinkb 1s infinite}
+@keyframes blinkb{0%{box-shadow:0 0 0 0 rgba(196,61,75,.9)}70%{box-shadow:0 0 0 14px rgba(196,61,75,0)}100%{box-shadow:0 0 0 0 rgba(196,61,75,0)}}
+.feeditem{display:flex;justify-content:space-between;gap:10px;padding:8px;border-bottom:1px solid #edf0f4;font-size:12px}
+.feeditem .t{color:#6d788a;font-size:11px}
+.sev{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:bold;text-transform:uppercase}
+.sev.critica{background:#fdecef;color:#a52331}
+.sev.maior{background:#fff6e5;color:#8a5a09}
+.sev.menor{background:#eef1f6;color:#5a6577}
+.st-open{color:#a52331;font-weight:bold}
+.st-late{color:#a52331;font-weight:bold}
+.st-done{color:#198754;font-weight:bold}
+.alertrow{display:flex;gap:10px;align-items:flex-start;border-left:4px solid #2456a6;background:white;border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:10px;margin-bottom:8px}
+.alertrow.high{border-left-color:#c43d4b;background:#fff8f9}
+.alertrow.read{opacity:.55}
+.alertrow .am{flex:1}
+.spcwrap svg{width:100%;height:300px;background:white}
+
+.fichatabs{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.fichatab{background:white;border:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.fichatab span{font-size:10px;font-weight:normal;color:var(--muted)}
+.fichatab.active{background:var(--blue);color:white}
+.fichatab.active span{color:#dbe4f5}
+.maskwrap{position:fixed;inset:0;z-index:60;overflow:auto;background:rgba(16,38,83,.55)}
+.maskback{position:fixed;inset:0}
+.maskpage{position:relative;background:white;max-width:840px;margin:22px auto 60px;border:1px solid var(--line);border-radius:10px;padding:20px 22px 26px;box-shadow:0 12px 40px rgba(16,38,83,.28)}
+.maskhead{display:flex;justify-content:space-between;gap:14px;align-items:center;border-bottom:3px double var(--navy);padding-bottom:12px;margin-bottom:14px}
+.maskbrand{font-size:30px;font-weight:900;font-style:italic;color:var(--navy)}
+.maskbrand span{color:#e64b5b}
+.maskheadmid{text-align:center;font-size:10px;letter-spacing:1px;color:var(--muted);flex:1}
+.maskheadmid b{display:block;font-size:13px;color:var(--navy);letter-spacing:1px;margin-top:3px}
+.maskcode{font-size:11px;color:#a52331;font-weight:bold;text-align:right}
+.maskpage .fid{width:110px;display:inline-block;padding:4px;font-size:11px;color:#a52331;font-weight:bold}
+.maskpage .tiny{font-size:9px;color:var(--muted);margin-top:3px}
+.frow{display:flex;gap:6px;align-items:center;margin-bottom:5px;flex-wrap:wrap}
+.frow input,.frow select{flex:1;min-width:84px;padding:5px 6px;font-size:11px;min-height:28px;border:1px solid #ccd5e2}
+.flab{font-size:9px;font-weight:bold;color:#526078;background:#edf1f7;padding:5px 6px;border:1px solid #ccd5e2;border-right:0;white-space:nowrap;min-height:28px;display:flex;align-items:center}
+.fsec{background:#c9d3e3;font-size:11px;font-weight:bold;padding:5px 8px;color:var(--navy);letter-spacing:.5px;margin:14px 0 7px;border:1px solid #aab7cc}
+.fbrow{display:flex;gap:6px;margin-bottom:6px;align-items:stretch}
+.fblab{font-size:9px;font-weight:bold;color:#526078;background:#edf1f7;padding:6px;border:1px solid #ccd5e2;border-right:0;min-width:78px;display:flex;align-items:flex-start}
+.fbrow textarea{flex:1;border:1px solid #ccd5e2;font-size:11px;padding:6px;font-family:inherit;resize:vertical}
+.fcheck{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:#40506a;border:1px solid #ccd5e2;border-radius:6px;padding:4px 8px;background:white}
+.fcheck input{width:auto;min-height:auto;flex:none;margin:0}
+.mask.rt .maskhead{border-bottom-color:#e0a020}
+.mask.rt .maskheadmid b,.mask.rt .maskbrand{color:#a8700f}
+.mask.rc .maskhead{border-bottom-color:#2456a6}
+.kindbox{border:1px dashed #b9c6da;border-radius:8px;padding:4px 10px 10px;margin-top:6px;background:#fbfcfe}
+.defline{display:grid;grid-template-columns:1.4fr 1.6fr .5fr 1fr 1.2fr auto;gap:6px;margin-bottom:6px;align-items:center}
+.defline select,.defline input{padding:6px;font-size:11px}
+.defline .lbl{font-size:9px;color:var(--muted);font-weight:bold}
+@media(max-width:760px){.defline{grid-template-columns:1fr 1fr}}
+@media print{
+ .maskback{display:none}.maskwrap{position:static;background:white;overflow:visible}
+ .maskpage{margin:0;max-width:none;border:0;box-shadow:none;border-radius:0}
+ header,nav,.panel,.notice,footer,.fichatabs,.actions,#fichaHistorico{display:none!important}
+ .maskpage input,.maskpage select,.maskpage textarea{border:0;border-bottom:1px solid #999;background:white}
+ .maskpage .flab,.maskpage .fsec,.maskpage .fblab{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ @page{size:A4;margin:12mm}
+}
+
+/* ================= IDENTIDADE LANTERY ================= */
+:root{
+ --lx-red:#c01126; --lx-wine:#8a2a50; --lx-plum:#5a2b6b; --lx-ink:#323232;
+ --lx-grad:linear-gradient(90deg,#c01126 0%,#8a2a50 38%,#5a2b6b 72%,#323232 100%);
+ --lx-soft:#faf7f9; --lx-line:#e6e1e6; --lx-muted:#6f6870;
+}
+body{background:#f4f2f5;color:#2b2730;font-family:'Segoe UI',Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--lx-line);padding:0;display:block}
+.lxbar{display:flex;align-items:center;gap:26px;padding:12px 22px 10px;flex-wrap:wrap}
+.lxlogo{display:flex;flex-direction:column;gap:5px;flex:0 0 auto}
+.lxlogo img{height:34px;display:block}
+.lxlogo .rule{height:3px;background:var(--lx-grad);border-radius:2px;width:100%}
+.lxsub{font-size:9px;letter-spacing:2.6px;color:var(--lx-muted);font-weight:700}
+.lxsep{width:1px;height:38px;background:var(--lx-line)}
+.lxtitle{flex:1;min-width:210px}
+.lxtitle b{display:block;font-size:15px;color:var(--lx-ink);letter-spacing:.3px}
+.lxtitle span{font-size:10.5px;color:var(--lx-muted)}
+.lxright{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lxright label{color:var(--lx-muted);font-size:10px}
+.lxright select{min-height:32px;padding:6px 8px;font-size:11px;border:1px solid var(--lx-line);border-radius:7px;background:#fbfafb}
+.lxgrad{height:4px;background:var(--lx-grad)}
+.ghost{background:#f2eff3;color:var(--lx-ink);border:1px solid var(--lx-line)}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--lx-muted);background:#f7f5f8;border:1px solid var(--lx-line);border-radius:20px;padding:6px 11px}
+.sync .dot{width:8px;height:8px;border-radius:50%;background:#b9b2bb;display:inline-block}
+.sync.on .dot{background:#198754;box-shadow:0 0 7px #198754}
+.sync.off .dot{background:#c01126}
+
+/* ---- estrutura com menu lateral ---- */
+body{display:block}
+main{display:flex;gap:0;align-items:flex-start;max-width:1560px;margin:0 auto;padding:16px 18px 40px}
+aside{flex:0 0 226px;position:sticky;top:14px;background:#fff;border:1px solid var(--lx-line);border-radius:12px;padding:10px;box-shadow:0 1px 3px rgba(50,43,48,.05)}
+aside .grp{font-size:9px;letter-spacing:1.6px;color:#a49da6;font-weight:700;padding:11px 9px 5px}
+aside button{display:block;width:100%;text-align:left;background:transparent;color:#3c3540;font-weight:600;font-size:12px;padding:8px 10px;border-radius:8px;margin-bottom:1px;border-left:3px solid transparent}
+aside button:hover{background:#f7f5f8}
+aside button.active{background:linear-gradient(90deg,#fdeef1,#f6eff8);color:var(--lx-red);border-left-color:var(--lx-red)}
+section.content{flex:1;min-width:0;padding-left:16px}
+nav{display:none!important}
+
+/* ---- cartões e títulos ---- */
+.panel,.kpi{background:#fff;border:1px solid var(--lx-line);border-radius:12px;box-shadow:0 1px 3px rgba(50,43,48,.04)}
+.panel{padding:16px 18px;margin-bottom:14px}
+h2{font-size:16px;color:var(--lx-ink);font-weight:700;letter-spacing:.2px;border-left:4px solid var(--lx-red);padding-left:9px}
+h3{font-size:13px;color:#4a434e}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{padding:13px 15px;position:relative;overflow:hidden}
+.kpi:before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--lx-grad)}
+.kpi strong{color:var(--lx-ink);font-size:26px;font-weight:800}
+.kpi label{color:var(--lx-muted);text-transform:uppercase;letter-spacing:.7px;font-size:9.5px;font-weight:700}
+
+/* ---- tabelas ---- */
+table{font-size:11.5px}
+th{background:#f7f5f8;color:#4a434e;position:sticky;top:0;z-index:2;border-bottom:2px solid var(--lx-line);text-transform:uppercase;letter-spacing:.5px;font-size:9.5px}
+tbody tr:hover{background:#fdf9fa}
+tr{cursor:default}
+
+/* ---- botões ---- */
+button{border:1px solid var(--lx-line);background:#f7f5f8;color:#3c3540;font-weight:600;border-radius:8px;padding:8px 12px;font-size:12px}
+button.primary{background:var(--lx-grad);color:#fff;border:0}
+button.danger{background:#fdeef1;color:#a8202f;border-color:#f3cdd4}
+button.active{background:var(--lx-grad);color:#fff;border:0}
+
+/* ---- faixa crítica ---- */
+.critstrip{background:linear-gradient(90deg,#a8202f,#8a2a50);border-radius:12px}
+
+/* ---- Andon: mantém o semáforo de fábrica ---- */
+.andoncard{border-radius:12px;color:#fff}
+.andoncard.green{background:linear-gradient(140deg,#146c43,#1a9257)}
+.andoncard.amber{background:linear-gradient(140deg,#b0770a,#e0a020)}
+.andoncard.red{background:linear-gradient(140deg,#8f1f2c,#c01126)}
+.andoncard.gray{background:linear-gradient(140deg,#5d5762,#847d88)}
+.andoncard h3{color:#fff}
+
+/* ---- fichas ---- */
+.fichatab.active{background:var(--lx-grad);color:#fff;border:0}
+.maskpage{border-top:5px solid var(--lx-red)}
+.fsec{background:#f0ebf1;color:#5a2b6b}
+.mask.rt .maskpage,.maskpage.rt{border-top-color:#e0a020}
+.mask.rc .maskpage,.maskpage.rc{border-top-color:#5a2b6b}
+
+/* ---- estanqueidade ---- */
+#estanque .calc{background:var(--lx-soft);border-color:#e8dfe6}
+#estanque .calc strong{color:var(--lx-red)}
+.defects .group h3{background:#f7f5f8}
+
+@media(max-width:900px){main{display:block}aside{position:static;margin-bottom:14px}section.content{padding-left:0}}
+@media(max-width:550px){.kpis,.formgrid,.defects{grid-template-columns:1fr}}
+
+</style></head><body>
+<header><div class="lxbar"><div class="lxlogo"><img src="data:image/png;base64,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" alt="Lantery"><div class="rule"></div><div class="lxsub">SISTEMA DE GESTÃO DA QUALIDADE</div></div><div class="lxsep"></div><div class="lxtitle"><b id="screenName">Painel de qualidade</b><span id="screenHint">Indicadores do período, teste de estanqueidade, fichas e rastreabilidade</span></div><div class="lxright"><span id="syncStatus" class="sync"><span class="dot"></span>Demonstração</span><button id="fullBtn" class="ghost">Tela cheia</button><div><label>Visualizar como</label><select id="role"><option value="admin">Administrador (demonstração)</option><option value="tester">Testador (demonstração)</option></select></div></div></div><div class="lxgrad"></div></header>
+<main><aside><div class="grp">PAINEL</div><button data-tab="dash">Dashboard</button><button data-tab="andon">Andon</button><button data-tab="indic">Indicadores</button><button data-tab="spc">CEP / SPC</button><div class="grp">QUALIDADE</div><button data-tab="entry">Lançar peça</button><button data-tab="estanque">Teste de estanqueidade</button><button data-tab="quality">Não conformidades</button><button data-tab="actions">Ações (CAPA)</button><button data-tab="alerts">Alertas</button><div class="grp">CONTROLE</div><button data-tab="calib">Calibração</button><button data-tab="training">Treinamentos</button><button data-tab="docs">Documentos</button><div class="grp">ANÁLISE</div><button data-tab="welders">Soldadores</button><button data-tab="collector">Coletor / distribuidor</button><button data-tab="records">Registros</button><button data-tab="models">Modelos</button><div class="grp">SISTEMA</div><button data-tab="audit">Auditoria</button><button data-tab="config">Config.</button></aside><section class="content"><div class="notice"><b>Protótipo de validação:</b> dados fictícios, armazenados em um banco de dados na nuvem (Supabase) com sincronização automática entre todos os navegadores abertos.</div><div id="configBox" class="notice" style="display:none"><b>Configuração:</b> preencha <b>SUPABASE_URL</b> e <b>SUPABASE_KEY</b> no início do código para ativar a sincronização em tempo real entre computadores. Sem isso, o sistema funciona em modo local (somente neste navegador).</div><div id="offline" class="notice" style="display:none;background:#fff0f1;border-color:#f0b6bc;color:#8f2230"><b>Sem conexão com o banco:</b> os lançamentos estão sendo guardados neste navegador e serão reenviados quando a conexão voltar.</div>
+
+<section id="dash"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><h2>Painel de qualidade</h2><span class="muted">Indicadores gerais, soldadores e setor coletor / distribuidor</span></div><div><select id="year"></select> <select id="month"><option value="all">Ano completo</option><option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option><option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option><option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select></div></div><div id="criticalStrip" class="critstrip" style="display:none"></div><div class="kpis" id="kpis"></div>
+<div class="panel"><h2>Pontos de solda e vazamentos por soldador (matrícula e nome)</h2><p class="muted">Atualização em tempo real conforme os filtros e lançamentos. Exibe total de pontos de solda e quantidade de vazamentos/defeitos por soldador.</p><div id="welderChart"></div></div>
+<div class="two"><div class="panel"><h2>Soldagem geral — mês a mês</h2><div id="generalChart"></div></div><div class="panel"><h2>Setor coletor / distribuidor — mês a mês</h2><div id="collectorChart"></div></div></div>
+<div class="two"><div class="panel"><h2>Setor coletor / distribuidor — por componente/soldador</h2><div id="collectorSectorChart"></div></div><div class="panel"><h2>Defeitos por grupo</h2><div id="groupsChart"></div></div></div>
+<div class="panel"><h2>Resumo do período</h2><div id="summary"></div></div></section>
+<section id="entry" class="hidden"><div class="panel"><h2 id="formTitle">Lançamento de peça testada</h2><p class="muted">Um registro por peça testada. O testador e a matrícula são obrigatórios.</p><form id="form"><input type="hidden" id="rid">
+<h3>1. Identificação do teste</h3><div class="formgrid">
+<div><label>Data *</label><input id="date" type="date" required></div><div><label>Turno *</label><select id="shift"><option>1º</option><option>2º</option><option>3º</option></select></div><div><label>Testador — nome *</label><input id="tester" required></div><div><label>Testador — matrícula *</label><input id="testerReg" required></div>
+<div><label>OP — ordem de fabricação *</label><input id="op" required></div><div><label>Modelo *</label><input id="model" placeholder="Escreva o modelo (sugere os cadastrados ao digitar)" required><datalist id="modelList"></datalist></div><div><label>Tipo de peça *</label><select id="type"><option>Bengala</option><option>Tubo</option></select></div><div><label>Linha</label><input id="line"></div>
+<div><label>Quantidade de peças testadas *</label><input id="qty" type="number" min="1" value="1" required></div><div><label>Quantidade do lote</label><input id="lot" type="number" min="0" value="1"></div><div><label>Quantidade de filas</label><input id="rows" type="number" min="0" value="3"></div><div><label>Tubos na altura</label><input id="height" type="number" min="0" value="10"></div></div>
+<div class="calc"><div><b>Pontos de solda calculados automaticamente</b><div class="note">Filas × tubos na altura × quantidade de peças. Tipo é registrado por extenso.</div></div><strong id="points">30</strong></div>
+<h3>2. Colaboradores responsáveis pela soldagem</h3><div class="formgrid">
+<div><label>Soldador frente — curvas *</label><input id="curves" required></div><div><label>Matrícula</label><input id="curvesReg"></div><div><label>Soldador frente — coletor/distribuidor *</label><input id="front" required></div><div><label>Matrícula</label><input id="frontReg"></div><div><label>Soldador fundo *</label><input id="bottom" required></div><div><label>Matrícula</label><input id="bottomReg"></div><div><label>Soldador setor coletor *</label><input id="collectorWelder" required></div><div><label>Matrícula</label><input id="collectorWelderReg"></div></div>
+<h3>3. Defeitos na solda (vazamentos)</h3>
+<p class="muted">Adicione um defeito por linha. Pode lançar quantos quiser na mesma peça, em grupos diferentes, com posição e observação.</p>
+<div id="defList"></div>
+<div class="actions"><button type="button" onclick="addDefeito()">Adicionar defeito</button></div>
+<div class="defects" id="defectGroups" style="display:none"></div>
+<div class="calc"><b>Resumo da peça</b><span>Defeitos gerais: <strong id="defectTotal">0</strong> &nbsp; Coletor / distribuidor: <strong id="collectorTotal">0</strong></span></div>
+<div class="actions"><button class="primary">Salvar lançamento</button><button type="button" id="clear">Limpar</button></div></form></div></section>
+
+<section id="estanque" class="hidden">
+ <div class="panel"><h2>Teste de estanqueidade</h2>
+  <p class="muted">Fluxo do teste: preencha a peça, registre os vazamentos encontrados (pode haver vários) e finalize. Reprovar a peça já abre a ficha vinculada.</p>
+  <div class="formgrid">
+   <div><label>Data *</label><input id="esDate" type="date"></div>
+   <div><label>Turno</label><select id="esShift"><option>1º</option><option>2º</option><option>3º</option></select></div>
+   <div><label>Testador *</label><input id="esTester"></div>
+   <div><label>Matrícula *</label><input id="esTesterReg"></div>
+   <div><label>OP *</label><input id="esOp"></div>
+   <div><label>Modelo *</label><input id="esModel" placeholder="escreva o modelo — busca no cadastro"></div>
+   <div><label>Tipo de peça</label><select id="esType"><option>Bengala</option><option>Tubo</option></select></div>
+   <div><label>Linha / célula</label><input id="esLine" placeholder="Ex.: 2"></div>
+   <div><label>Quantidade testada</label><input id="esQty" type="number" min="1" value="1"></div>
+   <div><label>Lote</label><input id="esLot" type="number" min="0" value="1"></div>
+   <div><label>Filas</label><input id="esRows" type="number" min="0" value="3"></div>
+   <div><label>Tubos na altura</label><input id="esHeight" type="number" min="0" value="10"></div>
+  </div>
+  <h3>Parâmetros do teste</h3>
+  <div class="formgrid">
+   <div><label>Pressão de teste (bar)</label><input id="esPressao" type="number" step="0.1" value="6"></div>
+   <div><label>Tempo de estabilização (s)</label><input id="esTempo" type="number" step="1" value="60"></div>
+   <div><label>Instrumento usado</label><input id="esInstrumento" placeholder="Ex.: MAQ-EST-01"></div>
+   <div><label>Nº do certificado do instrumento</label><input id="esCert"></div>
+  </div>
+  <div class="calc"><div><b>Pontos de solda calculados</b><div class="note">Filas × tubos na altura × quantidade de peças.</div></div><strong id="esPoints">30</strong></div>
+  <h3>Defeitos encontrados no teste</h3>
+  <p class="muted">Adicione quantos vazamentos quiser. Cada linha tem grupo, item, quantidade, posição na peça e observação. Vários defeitos podem estar na mesma peça.</p>
+  <div id="esDefList"></div>
+  <div class="actions"><button type="button" onclick="addDefeito()">Adicionar defeito</button></div>
+  <div class="calc"><b>Resumo do teste</b><span>Defeitos no teste: <strong id="esTotal">0</strong> &nbsp; Coletor / distribuidor: <strong id="esColTotal">0</strong></span></div>
+  <h3>Resultado do teste</h3>
+  <div class="formgrid">
+   <div><label>Resultado</label><select id="esResultado"><option>Aprovado</option><option>Aprovado com retrabalho</option><option>Reprovado</option></select></div>
+   <div><label>Observações</label><input id="esObs"></div>
+  </div>
+  <div class="actions"><button class="primary" onclick="estanqueSalvar(false)">Salvar teste</button><button onclick="estanqueSalvar(true)">Salvar e abrir ficha</button><button type="button" class="danger" onclick="estanqueLimpar()">Limpar</button></div>
+ </div>
+ <div class="panel"><h2>Últimos testes de estanqueidade</h2><div class="tablewrap"><table id="esTable"></table></div></div>
+</section>
+<section id="welders" class="hidden"><div class="panel"><h2>Indicadores por soldador</h2><p class="muted">Defeitos/vazamentos associados ao papel informado na ficha. A atribuição por função poderá ser refinada conforme a regra de qualidade da empresa.</p><div class="tablewrap"><table id="welderTable"></table></div></div></section>
+<section id="collector" class="hidden"><div class="panel"><h2>Setor coletor / distribuidor</h2><div class="kpis" id="collectorKpis"></div><div class="tablewrap"><table id="collectorTable"></table></div></div><div class="panel"><h2>Defeitos por tipo — coletor e distribuidor</h2><div class="tablewrap"><table id="collectorTypes"></table></div></div></section>
+<section id="records" class="hidden"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>Registros</h2><span class="muted">Testador: próprios lançamentos. Administrador: todos.</span></div><button id="export">Exportar CSV</button></div><div class="tablewrap"><table id="recordTable"></table></div></div></section>
+<section id="models" class="hidden"><div class="panel"><h2>Cadastro de modelos</h2><form id="modelForm"><div class="formgrid"><div><label>Código do modelo</label><input id="code" required></div><div><label>Tipo</label><select id="mtype"><option>Bengala</option><option>Tubo</option></select></div><div><label>Filas padrão</label><input id="mrows" type="number" min="0" required></div><div><label>Tubos na altura</label><input id="mheight" type="number" min="0" required></div></div><div class="actions"><button class="primary">Cadastrar modelo</button></div></form><div class="tablewrap" style="margin-top:12px"><table id="modelTable"></table></div><p class="note"><b>Regra usada nesta demonstração:</b> pontos por peça = filas × tubos na altura. Não foi aplicado multiplicador adicional para Tubo, seguindo o exemplo informado (10 × 3 = 30 nos dois tipos). A indicação X2 da planilha deve ser validada antes do uso oficial caso represente um multiplicador.</p></div></section>
+
+<section id="andon" class="hidden"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><h2>Painel Andon — chão de fábrica</h2><span class="muted">Atualiza sozinho, sem recarregar a página. Clique em um cartão para ver a peça.</span></div><div><button id="andonFull" class="primary">Tela cheia (TV)</button></div></div><div id="andonBoard" class="andonboard"></div><div id="andonFeed" class="panel" style="margin-top:14px"><h2>Últimas ocorrências registradas</h2><div id="feedList"></div></div></section>
+
+
+<section id="quality" class="hidden">
+ <div class="fichatabs">
+  <button class="fichatab" data-fk="rnc" onclick="showFichaTab('rnc')">RNC <span>não conformidade interna</span></button>
+  <button class="fichatab" data-fk="rt" onclick="showFichaTab('rt')">RT <span>retrabalho</span></button>
+  <button class="fichatab" data-fk="rc" onclick="showFichaTab('rc')">RC <span>reclamação de cliente</span></button>
+  <div style="flex:1"></div>
+  <button class="primary" onclick="newFicha(modoFicha)">Nova ficha</button>
+ </div>
+ <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <div><h2 id="ncPanelTitle">RNC — não conformidade interna</h2><span class="muted">Clique em uma linha para abrir a ficha completa. Duplo clique não é necessário.</span></div>
+   <div><select id="fichaFilter" onchange="renderNovos()"><option value="">Todas</option><option value="critica">Somente críticas</option><option value="aberta">Somente abertas</option><option value="atrasada">Somente atrasadas</option></select></div>
+ </div><div class="tablewrap"><table id="ncTable"></table></div></div>
+ <div class="panel"><h2>Retrabalho (RT)</h2><p class="muted">Fichas de retrabalho com horas, custo e destino final da peça.</p>
+  <div class="kpis" id="rtKpis"></div><div class="tablewrap"><table id="rtTableFull"></table></div></div>
+ <div class="panel"><h2>Reclamações de cliente (RC)</h2><p class="muted">Registro formal de reclamação externa, com retorno ao cliente e custo envolvido.</p>
+  <div class="tablewrap"><table id="rcTableFull"></table></div></div>
+</section>
+
+<div id="fichaMask" class="maskwrap" style="display:none"><div class="maskback" onclick="closeFicha()"></div>
+<div class="maskpage" id="fichaDoc">
+ <div class="maskhead">
+  <div class="maskbrand">Lantery<span>.</span></div>
+  <div class="maskheadmid">SISTEMA DE GESTÃO DA QUALIDADE<br><b id="fichaTitulo">RELATÓRIO DE NÃO CONFORMIDADE</b></div>
+  <div class="maskcode">Nº <input id="fcId" class="fid"><div class="tiny" id="fichaCodigo">F.01.01.00</div></div>
+ </div>
+ <input type="hidden" id="fichaKind" value="rnc"><input type="hidden" id="fcIdx">
+
+ <div class="frow"><span class="flab">EMISSÃO</span><input id="fcData" type="date"><span class="flab">Nº OP</span><input id="fcOp"><span class="flab">Nº OP 2</span><input id="fcOp2"></div>
+ <div class="frow"><span class="flab">LOCAL DE DETECÇÃO</span><input id="fcSetor" list="setorList"><span class="flab">ENDEREÇO DE RETRABALHO</span><input id="fcEndRetrab"></div>
+ <div class="frow"><span class="flab">MATRÍCULA</span><input id="fcMatricula"><span class="flab">RESPONSÁVEL PELA DETECÇÃO</span><input id="fcFoundBy"><span class="flab">MATRÍCULA</span><input id="fcRespReg"></div>
+ <div class="frow"><span class="flab">MODELO</span><input id="fcModel" placeholder="escreva o modelo"><span class="flab">QUANTIDADE TOTAL</span><input id="fcQtdTotal" type="number" min="0"><span class="flab">UNIDADE</span><input id="fcUnidade"></div>
+ <div class="frow"><span class="flab">DESCRIÇÃO CURTA</span><input id="fcTipoFalha"><span class="flab">Nº DO LOTE</span><input id="fcLot"></div>
+ <div class="frow"><span class="flab">TIPO DE FALHA</span><input id="fcTipoFalha2"><span class="flab">QUANTIDADE RETRABALHADA</span><input id="fcQtdRework" type="number" min="0"></div>
+ <div class="frow"><span class="flab">CLIENTE</span><input id="fcCliente"><span class="flab">SETOR / LINHA</span><input id="fcLinha"><span class="flab">SEVERIDADE</span><select id="fcSeveridade"><option value="critica">Crítica</option><option value="maior" selected>Maior</option><option value="menor">Menor</option></select><span class="flab">STATUS</span><select id="fcStatus"><option>Aberta</option><option>Em análise</option><option>Aguardando ação</option><option>Fechada</option></select></div>
+ <div class="frow"><span class="flab">RESPONSÁVEL</span><input id="fcOwner"><span class="flab">PRAZO</span><input id="fcDue" type="date"></div>
+
+ <div class="fsec">IMPACTO GERADO</div>
+ <div class="frow" id="impactos"></div>
+
+ <div class="fsec">DESCRIÇÃO DA NÃO CONFORMIDADE</div>
+ <div class="frow"><span class="flab">DESCRIÇÃO</span><input id="fcDesc"></div>
+ <div class="fbrow"><span class="fblab">ESPECÍFICO</span><textarea id="fcEspecifico" rows="2"></textarea></div>
+ <div class="fbrow"><span class="fblab">ENCONTRADO</span><textarea id="fcEncontrado" rows="3"></textarea></div>
+
+ <div class="fsec">EMITIDA PARA (SETORES)</div>
+ <div class="frow" id="setoresEmit"></div>
+
+ <div class="fsec">TIPO</div>
+ <div class="frow" id="destinosEmit"></div>
+
+ <div class="fsec">RESPONSÁVEL PELA DEFINIÇÃO DA AÇÃO IMEDIATA</div>
+ <div class="frow"><span class="flab">AÇÃO IMEDIATA</span><input id="fcAcaoImed"><span class="flab">RESPONSÁVEL</span><input id="fcRespImed"><span class="flab">PRAZO</span><input id="fcPrazoImed" type="date"></div>
+
+ <div class="fsec">CAUSA RAIZ DO DEFEITO</div>
+ <div class="fbrow"><span class="fblab">DESCRIÇÃO DA CAUSA</span><textarea id="fcCause" rows="3"></textarea></div>
+ <div class="frow"><span class="flab">RESPONSÁVEL PELA CAUSA RAIZ</span><input id="fcRespCausa"></div>
+
+ <div class="fsec">PLANO DE AÇÃO CORRETIVA</div>
+ <div class="frow"><span class="flab">AÇÃO</span><input id="fcPlano"><span class="flab">RESPONSÁVEL</span><input id="fcRespPlano"><span class="flab">PRAZO</span><input id="fcPrazoPlano" type="date"></div>
+
+ <div class="fsec">AVALIAÇÃO DA QUALIDADE</div>
+ <div class="fbrow"><span class="fblab">PARECER</span><textarea id="fcAvaliacao" rows="3"></textarea></div>
+ <div class="frow"><span class="flab">NOME</span><input id="fcVerifNome"><span class="flab">DATA</span><input id="fcVerifData" type="date"></div>
+
+ <div class="fsec">ANÁLISE DA EFICÁCIA DAS AÇÕES</div>
+ <div class="frow"><span class="flab">EFICÁCIA</span><input id="fcEficacia"><span class="flab">DATA PARA VERIFICAÇÃO</span><input id="fcDataVerif" type="date"><span class="flab">CUSTO RETRABALHO (R$)</span><input id="fcCusto" type="number" min="0" step="0.01"></div>
+
+ <div class="fsec">FECHAMENTO</div>
+ <div class="frow"><span class="flab">RESPONSÁVEL</span><input id="fcFechResp"><span class="flab">ÁREA</span><input id="fcFechArea"><span class="flab">DATA</span><input id="fcFechData" type="date"></div>
+
+ <div id="boxRT" class="kindbox hidden" data-kindbox="rt">
+  <div class="fsec">RETRABALHO — CONTROLE DE EXECUÇÃO</div>
+  <div class="frow"><span class="flab">HORAS DE RETRABALHO</span><input id="fcHoras" type="number" step="0.1" min="0"><span class="flab">VALOR DA HORA (R$)</span><input id="fcHoraValor" type="number" step="0.01" min="0"><span class="flab">CUSTO CALCULADO (R$)</span><input id="fcCustoCalc" readonly></div>
+  <div class="frow"><span class="flab">RETRABALHO EXECUTADO POR</span><input id="fcReexecutado"><span class="flab">VERIFICADO POR</span><input id="fcReverificado"><span class="flab">REPROVOU APÓS RETRABALHO</span><select id="fcReprovou"><option>Não</option><option>Sim</option></select></div>
+  <div class="frow"><span class="flab">DESTINO FINAL DA PEÇA</span><input id="fcDestinoFinal" list="destinoList"></div>
+ </div>
+
+ <div id="boxRC" class="kindbox hidden" data-kindbox="rc">
+  <div class="fsec">RECLAMAÇÃO DE CLIENTE</div>
+  <div class="frow"><span class="flab">CLIENTE</span><input id="fcCliente2"><span class="flab">CONTATO</span><input id="fcContato"><span class="flab">Nº NF / PEDIDO</span><input id="fcNF"></div>
+  <div class="frow"><span class="flab">DATA DA RECLAMAÇÃO</span><input id="fcDataRec" type="date"><span class="flab">DATA DE RECEBIMENTO DA PEÇA</span><input id="fcDataCheg" type="date"><span class="flab">TIPO DE RECLAMAÇÃO</span><input id="fcTipoRec"></div>
+  <div class="frow"><span class="flab">PEÇA EM GARANTIA</span><select id="fcGarantia"><option>Sim</option><option>Não</option></select><span class="flab">CUSTO ENVOLVIDO (R$)</span><input id="fcCustoEnv" type="number" step="0.01" min="0"></div>
+  <div class="frow"><span class="flab">RESPONSÁVEL PELO RETORNO</span><input id="fcRespRetorno"><span class="flab">PRAZO DO RETORNO</span><input id="fcPrazoRetorno" type="date"><span class="flab">DATA DE ENVIO AO CLIENTE</span><input id="fcDataEnvio" type="date"></div>
+  <div class="fbrow"><span class="fblab">CONCLUSÃO ENVIADA AO CLIENTE</span><textarea id="fcConclusaoCliente" rows="2"></textarea></div>
+ </div>
+
+ <div class="fsec">HISTÓRICO DA FICHA</div>
+ <div class="fbrow"><span class="fblab">TRILHA</span><div id="fcHistorico" style="padding:6px 0"></div></div>
+
+ <div class="actions" style="justify-content:flex-end">
+  <button onclick="closeFicha()">Cancelar</button>
+  <button onclick="window.print()">Imprimir ficha</button>
+  <button class="danger" onclick="delFicha()">Excluir</button>
+  <button class="primary" onclick="saveFicha()">Salvar ficha</button>
+ </div>
+</div></div>
+<datalist id="setorList"></datalist><datalist id="destinoList"></datalist>
+<section id="actions" class="hidden"><div class="panel"><h2>Nova ação corretiva / preventiva</h2><p class="muted">Use 5 porquês, Ishikawa ou PDCA no campo de análise. A ação fica vinculada à RNC ou ao registro de teste.</p><form id="capForm"><input type="hidden" id="cpid"><div class="formgrid">
+<div><label>Tipo *</label><select id="cpType"><option>Corretiva</option><option>Preventiva</option><option>Melhoria</option></select></div>
+<div><label>RNC vinculada</label><select id="cpNc"></select></div>
+<div><label>Registro de teste vinculado</label><select id="cpRec"></select></div>
+<div><label>Responsável *</label><input id="cpOwner" required></div>
+<div><label>Prazo *</label><input id="cpDue" type="date" required></div>
+<div><label>Status *</label><select id="cpStatus"><option>Pendente</option><option>Em andamento</option><option>Concluída</option><option>Verificada</option></select></div>
+<div><label>Prioridade</label><select id="cpPri"><option>Alta</option><option selected>Média</option><option>Baixa</option></select></div>
+<div><label>Evidência da eficácia</label><input id="cpEvid" placeholder="Ex.: índice caiu de 2,1% para 0,6%"></div></div>
+<div style="margin-top:10px"><label>Descrição da ação *</label><input id="cpDesc" required placeholder="Ex.: treinar soldador em pré-aquecimento e revisar parâmetro"></div>
+<div class="actions"><button class="primary">Salvar ação</button><button type="button" id="cpClear">Limpar</button></div></form></div>
+<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>Ações registradas</h2><span class="muted">Ações atrasadas aparecem em vermelho.</span></div><div><select id="cpFilter"><option value="">Todas</option><option value="open">Somente abertas</option><option value="late">Somente atrasadas</option><option value="done">Somente concluídas</option></select></div></div><div class="tablewrap"><table id="cpTable"></table></div></div></section>
+
+<section id="spc" class="hidden"><div class="panel"><h2>Controle estatístico de processo</h2><p class="muted">Cartas de controle do índice de vazamentos por período. Limites calculados a partir dos próprios dados (média e desvio-padrão).</p><div style="margin-bottom:12px"><label>Característica</label><select id="spcMetric" style="max-width:340px"><option value="rate">Índice vazamentos / pontos (%)</option><option value="count">Quantidade de vazamentos</option><option value="points">Pontos de solda</option></select></div><div id="spcChart"></div><div class="tablewrap" style="margin-top:12px"><table id="spcTable"></table></div></div></section>
+
+<section id="calib" class="hidden"><div class="panel"><h2>Cadastro de instrumento</h2><form id="calForm"><input type="hidden" id="calid"><div class="formgrid">
+<div><label>Instrumento *</label><input id="calName" required placeholder="Ex.: Manômetro de bancada"></div>
+<div><label>Código / TAG *</label><input id="calTag" required placeholder="Ex.: MAN-01"></div>
+<div><label>Fabricante</label><input id="calMfr"></div>
+<div><label>Número de série</label><input id="calSerial"></div>
+<div><label>Local / uso</label><input id="calLoc" placeholder="Ex.: Bancada de estanqueidade"></div>
+<div><label>Responsável</label><input id="calOwner"></div>
+<div><label>Última calibração *</label><input id="calLast" type="date" required></div>
+<div><label>Periodicidade (meses) *</label><input id="calPeriod" type="number" min="1" value="12" required></div>
+<div><label>Status</label><select id="calStatus"><option>Ativo</option><option>Em manutenção</option><option>Inativo</option></select></div>
+<div><label>Observações</label><input id="calNote"></div></div>
+<div class="actions"><button class="primary">Salvar instrumento</button><button type="button" id="calClear">Limpar</button></div></form></div>
+<div class="panel"><h2>Instrumentos cadastrados</h2><p class="muted">Data da próxima calibração calculada automaticamente. Instrumento vencido dispara alerta.</p><div class="tablewrap"><table id="calTable"></table></div></div></section>
+
+<section id="training" class="hidden"><div class="panel"><h2>Matriz de treinamento</h2><p class="muted">Registre treinamentos e reciclagens por colaborador. Vencido = treinamento expirado.</p><form id="trForm"><input type="hidden" id="trid"><div class="formgrid">
+<div><label>Colaborador *</label><input id="trName" required></div>
+<div><label>Matrícula</label><input id="trReg"></div>
+<div><label>Função *</label><select id="trRole"><option>Frente curvas</option><option>Frente coletor/distribuidor</option><option>Fundo</option><option>Setor coletor</option><option>Testador</option><option>Inspetor</option></select></div>
+<div><label>Treinamento *</label><input id="trCourse" required placeholder="Ex.: Solda TIG — reciclagem"></div>
+<div><label>Realizado em *</label><input id="trDate" type="date" required></div>
+<div><label>Validade (meses)</label><input id="trPeriod" type="number" min="0" value="12"></div>
+<div><label>Instrutor</label><input id="trInstr"></div>
+<div><label>Status</label><select id="trStatus"><option>Válido</option><option>A vencer</option><option>Vencido</option><option>Cancelado</option></select></div></div>
+<div class="actions"><button class="primary">Salvar treinamento</button><button type="button" id="trClear">Limpar</button></div></form></div>
+<div class="panel"><h2>Treinamentos registrados</h2><div class="tablewrap"><table id="trTable"></table></div></div></section>
+
+<section id="alerts" class="hidden"><div class="panel"><h2>Regras de alerta</h2><p class="muted">A regra é avaliada a cada lançamento. Ex.: se o índice de defeitos do soldador passar de X%, gera alerta para o gestor.</p><form id="rlForm"><input type="hidden" id="rlid"><div class="formgrid">
+<div><label>Nome da regra *</label><input id="rlName" required placeholder="Ex.: Índice alto por soldador"></div>
+<div><label>Tipo *</label><select id="rlType"><option value="defectRate">Índice de defeitos (%)</option><option value="groupRate">Índice por grupo de defeito (%)</option><option value="criticalNC">NC crítica registrada</option><option value="lateAction">Ação atrasada</option><option value="calibDue">Calibração vencida</option><option value="trainingDue">Treinamento vencido</option></select></div>
+<div><label>Grupo (quando aplicável)</label><select id="rlGroup"><option value="">— qualquer —</option></select></div>
+<div><label>Limite (%) *</label><input id="rlThreshold" type="number" min="0" step="0.01" value="2"></div>
+<div><label>Prioridade</label><select id="rlSev"><option>Alta</option><option selected>Média</option><option>Baixa</option></select></div>
+<div><label>Mensagem</label><input id="rlMsg" placeholder="Texto exibido no alerta"></div></div>
+<div class="actions"><button class="primary">Salvar regra</button><button type="button" id="rlClear">Limpar</button></div></form><div class="tablewrap" style="margin-top:12px"><table id="rlTable"></table></div></div>
+<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>Alertas gerados</h2><span class="muted">Alertas de NC crítica também aparecem no topo do dashboard e no Andon.</span></div><div><select id="alFilter"><option value="open">Somente não lidos</option><option value="">Todos</option></select> <button id="alAllRead">Marcar todos como lidos</button></div></div><div id="alertList" style="margin-top:10px"></div></div></section>
+
+<section id="audit" class="hidden"><div class="panel"><h2>Trilha de auditoria</h2><p class="muted">Toda criação, alteração e exclusão é gravada com data, hora e autor. A trilha não pode ser editada pela tela.</p><div style="margin-bottom:12px"><label>Filtrar por entidade</label><select id="auFilter" style="max-width:260px"><option value="">Todas</option><option value="registro">Registros de teste</option><option value="nc">Não conformidades</option><option value="capa">Ações CAPA</option><option value="calibracao">Calibrações</option><option value="treinamento">Treinamentos</option><option value="regra">Regras de alerta</option><option value="modelo">Modelos</option><option value="documento">Documentos</option></select></div><div class="tablewrap"><table id="auTable"></table></div></div></section>
+
+<section id="indic" class="hidden"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2>Indicadores da qualidade (KPI)</h2><span class="muted">Calculados a partir dos lançamentos reais do período. Metas editáveis.</span></div><div><button id="kpiExport">Exportar CSV</button></div></div><div class="tablewrap"><table id="kpiTable"></table></div><p class="note"><b>FPY</b> (First Pass Yield) = peças aprovadas na primeira vez ÷ peças testadas. <b>PPM</b> = defeitos por milhão de pontos. <b>OTIF</b> = ações e RNCs entregues dentro do prazo. <b>Custo da má qualidade</b> = horas de retrabalho × valor da hora.</p></div></section>
+
+<section id="docs" class="hidden"><div class="panel"><h2>Controle de documentos</h2><p class="muted">Procedimentos, instruções de trabalho e registros com controle de versão e data de revisão.</p><form id="docForm"><input type="hidden" id="docid"><div class="formgrid">
+<div><label>Código *</label><input id="docCode" required placeholder="Ex.: IT-012"></div>
+<div><label>Título *</label><input id="docTitle" required placeholder="Ex.: Inspeção de estanqueidade — coletor"></div>
+<div><label>Tipo</label><select id="docType"><option>Procedimento</option><option>Instrução de trabalho</option><option>Formulário</option><option>Registro</option><option>Manual</option></select></div>
+<div><label>Versão *</label><input id="docVer" required placeholder="Ex.: 03"></div>
+<div><label>Data da revisão *</label><input id="docDate" type="date" required></div>
+<div><label>Próxima revisão</label><input id="docNext" type="date"></div>
+<div><label>Elaborado por</label><input id="docAuthor"></div>
+<div><label>Aprovado por</label><input id="docApprover"></div>
+<div><label>Status</label><select id="docStatus"><option>Vigente</option><option>Em revisão</option><option>Obsoleto</option></select></div></div>
+<div class="actions"><button class="primary">Salvar documento</button><button type="button" id="docClear">Limpar</button></div></form><div class="tablewrap" style="margin-top:12px"><table id="docTable"></table></div></div></section>
+
+<section id="config" class="hidden"><div class="panel"><h2>Parâmetros da qualidade</h2><p class="muted">Metas usadas nos indicadores e no controle estatístico.</p><form id="cfgForm"><div class="formgrid">
+<div><label>Meta de índice de vazamentos (%)</label><input id="cfgRate" type="number" min="0" step="0.01"></div>
+<div><label>Meta de FPY (%)</label><input id="cfgFpy" type="number" min="0" step="0.1"></div>
+<div><label>Meta de OTIF (%)</label><input id="cfgOtif" type="number" min="0" step="0.1"></div>
+<div><label>Valor da hora de retrabalho (R$)</label><input id="cfgHour" type="number" min="0" step="0.01"></div>
+<div><label>Minutos de retrabalho por defeito</label><input id="cfgMin" type="number" min="0" step="1"></div></div>
+<div class="actions"><button class="primary">Salvar parâmetros</button></div></form></div>
+<div class="panel"><h2>Base de dados</h2><p class="muted">A tabela única <b>lantery_records</b> guarda todas as entidades do sistema (registros, RNC, CAPA, calibração, treinamento, regras, documentos e trilha de auditoria). O painel <b>Realtime</b> deve estar ligado nessa tabela.</p><div id="dbInfo" class="note"></div><div class="actions"><button id="clearLocal" class="danger">Apagar dados locais deste navegador</button></div></div></section>
+</section></main><div class="wrap" style="max-width:1560px"><footer>Lantery • Protótipo de validação • Não utilizar ainda como registro oficial</footer></div>
+<script>
+const $=id=>document.getElementById(id);
+const groups={'Coletor':['Solda - fechamento','Solda - saída/entrada','Pinos (no corpo do coletor)','Conexão','Dreno','Purgador'],'Distribuidor':['Capilar (solda do chuveiro)','Capilar lado hidráulica (redução serpentina)','Capilar lado tubo (fundo)','Bitola de entrada'],'Pinos':['Pino tubo da serpentina','Pino tubo (fundo)'],'Curvas':['Curvas lado hidráulica','Curvas lado tubos (fundo)'],'Ramais':['Ramais lado hidráulica','Ligações ramais lado tubo (fundo)']};
+const collectorComponentGroups=['Coletor','Distribuidor'];
+const collectorComponentNames=collectorComponentGroups.flatMap(g=>groups[g]);
+const defectNames=Object.values(groups).flat();
+
+const zeroDef=()=>Object.fromEntries(defectNames.map(x=>[x,0]));
+const demo=[
+{id:1,date:'2026-10-06',shift:'1º',tester:'João da Silva',testerReg:'241',op:'7521',model:'EQU2X24B',type:'Bengala',line:'2',qty:1,lot:80,rows:4,height:20,curves:'Rodrigo Aquino',curvesReg:'98',front:'José Valdomiro',frontReg:'136',bottom:'Flávio de Jesus',bottomReg:'139',collectorWelder:'Jefferson Caetano',collectorWelderReg:'90',defects:{...zeroDef(),'Solda - fechamento':1}},
+{id:2,date:'2026-10-14',shift:'1º',tester:'João da Silva',testerReg:'241',op:'7533',model:'COL02759BE',type:'Tubo',line:'2',qty:1,lot:64,rows:4,height:16,curves:'Rodrigo Aquino',curvesReg:'98',front:'José Valdomiro',frontReg:'136',bottom:'Flávio de Jesus',bottomReg:'139',collectorWelder:'Jefferson Caetano',collectorWelderReg:'90',defects:{...zeroDef(),'Solda - saída/entrada':2,'Conexão':1,'Capilar (solda do chuveiro)':1}},
+{id:3,date:'2026-11-05',shift:'1º',tester:'Maria Oliveira',testerReg:'242',op:'7551',model:'COL02759BE',type:'Bengala',line:'1',qty:1,lot:80,rows:4,height:20,curves:'Arthur Canotilho',curvesReg:'219',front:'Kevin Adoniro',frontReg:'175',bottom:'Daniel Luiz da Silva',bottomReg:'126',collectorWelder:'Jefferson Caetano',collectorWelderReg:'90',defects:{...zeroDef(),'Pino tubo da serpentina':1,'Curvas lado hidráulica':2}}
+];
+let data=[];
+
+
+
+const n=x=>Math.max(0,Number(x)||0),fmt=x=>n(x).toLocaleString('pt-BR'),pct=(a,b)=>b?100*a/b:0,percent=x=>x.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3})+'%';
+const pts=r=>n(r.rows)*n(r.height)*n(r.qty),def=r=>defectNames.reduce((s,k)=>s+n(r.defects?.[k]),0),col=r=>collectorComponentNames.reduce((s,k)=>s+n(r.defects?.[k]),0),sum=(a,f)=>a.reduce((s,r)=>s+f(r),0);
+function table(h,b){return '<thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+b+'</tbody>'}
+function renderDefectsLegado(){$('defectGroups').innerHTML=Object.entries(groups).map(([g,items])=>`<div class="group"><h3>${g}</h3><div class="items">${items.map(x=>`<label class="item"><span>${x}</span><input type="number" min="0" step="1" value="0" data-def="${x}"></label>`).join('')}</div></div>`).join('');document.querySelectorAll('[data-def]').forEach(x=>x.oninput=updateDefects)}
+function updateCalc(){$('points').textContent=fmt(n($('rows').value)*n($('height').value)*n($('qty').value));if(typeof atualizaDefTotais==='function')atualizaDefTotais()}
+function updateDefects(){let a=[...document.querySelectorAll('[data-def]')];a.forEach(x=>{if(x.value!==''&&n(x.value)<0)x.value=0});$('defectTotal').textContent=fmt(a.reduce((s,x)=>s+n(x.value),0));$('collectorTotal').textContent=fmt(a.filter(x=>collectorComponentNames.includes(x.dataset.def)).reduce((s,x)=>s+n(x.value),0))}
+function fillModels(){$('modelList').innerHTML=models.map(m=>`<option value="${m.code}"></option>`).join('')}
+$('model').oninput=()=>{let val=$('model').value.trim().toLowerCase();let m=models.find(x=>x.code.toLowerCase()===val);if(m){$('type').value=m.type;$('rows').value=m.rows;$('height').value=m.height;updateCalc()}};
+['rows','height','qty'].forEach(id=>$(id).oninput=updateCalc);
+function render(){
+let y=$('year').value||'2026',m=$('month').value||'all',period=data.filter(r=>r.date.startsWith(y)&&(m==='all'||r.date.slice(5,7)===m));
+let P=sum(period,pointsOf),D=sum(period,computeRecordTotal),C=sum(period,computeCollectorTotal),Q=sum(period,r=>n(r.qty));
+$('kpis').innerHTML=[['Pontos de solda',fmt(P)],['Vazamentos / defeitos gerais',fmt(D)],['Coletor / distribuidor',fmt(C)],['Peças testadas',fmt(Q)]].map(x=>`<div class="kpi"><label>${x[0]}</label><strong>${x[1]}</strong></div>`).join('');
+
+let by={};period.forEach(r=>[['Frente curvas',r.curves,r.curvesReg],['Frente coletor/distribuidor',r.front,r.frontReg],['Fundo',r.bottom,r.bottomReg],['Setor coletor',r.collectorWelder,r.collectorWelderReg]].forEach(([roleName,name,reg])=>{if(!name)return;let k=(reg||'')+'|'+name+'|'+roleName;by[k]??={roleName,name,reg,p:0,d:0,c:0};by[k].p+=pointsOf(r);by[k].d+=computeRecordTotal(r);if(roleName==='Setor coletor'||roleName==='Frente coletor/distribuidor')by[k].c+=computeCollectorTotal(r)}));
+let welderList=Object.values(by).sort((a,b)=>b.p-a.p);
+let maxWP=Math.max(1,...welderList.map(x=>x.p));
+$('welderChart').innerHTML=welderList.length?welderList.map(a=>`<div class="barrow"><span class="barname" title="${a.reg?'Mat. '+a.reg+' - ':''}${a.name} (${a.roleName})"><b>${a.reg||'—'}</b> · ${a.name}</span><div class="track"><div class="fill" style="width:${a.p/maxWP*100}%"></div></div><span class="barval"><b>${fmt(a.p)}</b> pts · <span style="color:#c43d4b;font-weight:bold">${fmt(a.d)}</span> vaz.</span></div>`).join(''):'<p class="muted">Sem lançamentos no período selecionado.</p>';
+
+let months=Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')),monthData=months.map(mm=>{let a=data.filter(r=>r.date.startsWith(y)&&r.date.slice(5,7)===mm);return {mm,p:sum(a,pointsOf),d:sum(a,computeRecordTotal),c:sum(a,computeCollectorTotal)}});
+let maxP=Math.max(1,...monthData.map(x=>x.p)),maxC=Math.max(1,...monthData.map(x=>x.c));
+$('generalChart').innerHTML=monthData.map(x=>`<div class="barrow"><span class="barname">${x.mm}/${y}</span><div class="track"><div class="fill" style="width:${x.p/maxP*100}%"></div></div><span class="barval">${fmt(x.p)} pts · ${fmt(x.d)} vaz.</span></div>`).join('');
+$('collectorChart').innerHTML=monthData.map(x=>`<div class="barrow"><span class="barname">${x.mm}/${y}</span><div class="track"><div class="fill red" style="width:${x.c/maxC*100}%"></div></div><span class="barval">${fmt(x.c)} vazamentos</span></div>`).join('');
+
+let cw={};period.forEach(r=>{let name=r.collectorWelder||'Não informado',reg=r.collectorWelderReg||'',k=reg+'|'+name;cw[k]??={name,reg,p:0,c:0};cw[k].p+=pointsOf(r);cw[k].c+=computeCollectorTotal(r)});
+let cwList=Object.values(cw).sort((a,b)=>b.c-a.c||b.p-a.p);
+let maxCW=Math.max(1,...cwList.map(x=>x.c));
+$('collectorSectorChart').innerHTML=cwList.length?cwList.map(a=>`<div class="barrow"><span class="barname" title="${a.reg?'Mat. '+a.reg+' - ':''}${a.name}"><b>${a.reg||'—'}</b> · ${a.name}</span><div class="track"><div class="fill amber" style="width:${a.c/maxCW*100}%"></div></div><span class="barval"><b>${fmt(a.c)}</b> vaz. · ${fmt(a.p)} pts</span></div>`).join(''):'<p class="muted">Sem dados do setor coletor / distribuidor no período.</p>';
+
+let gvals=Object.keys(groups).map(g=>[g,sum(period,r=>groups[g].reduce((s,k)=>s+n(r.defects?.[k]),0))]),gmax=Math.max(1,...gvals.map(x=>x[1]));
+$('groupsChart').innerHTML=gvals.map(([g,v])=>`<div class="barrow"><span class="barname">${g}</span><div class="track"><div class="fill" style="width:${v/gmax*100}%"></div></div><span class="barval">${fmt(v)}</span></div>`).join('');
+$('summary').innerHTML=table(['Indicador','Resultado'],[['Pontos de solda',fmt(P)],['Vazamentos / defeitos gerais',fmt(D)],['Vazamentos coletor / distribuidor',fmt(C)],['Peças testadas',fmt(Q)],['Índice defeitos/pontos',percent(pct(D,P))],['Índice coletor e distribuidor/pontos',percent(pct(C,P))]].map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td></tr>`).join(''));
+$('welderTable').innerHTML=table(['Função','Soldador','Matrícula','Pontos associados','Vazamentos / defeitos','Índice'],welderList.map(a=>`<tr><td>${a.roleName}</td><td>${a.name}</td><td>${a.reg||'-'}</td><td>${fmt(a.p)}</td><td>${fmt(a.d)}</td><td>${percent(pct(a.d,a.p))}</td></tr>`).join(''));
+$('collectorKpis').innerHTML=[['Vazamentos coletor / distribuidor',fmt(C)],['Pontos associados',fmt(P)],['Índice coletor e distribuidor/pontos',percent(pct(C,P))],['Peças testadas',fmt(Q)]].map(x=>`<div class="kpi"><label>${x[0]}</label><strong>${x[1]}</strong></div>`).join('');
+$('collectorTable').innerHTML=table(['Soldador do setor coletor','Matrícula','Pontos associados','Vazamentos coletor / distribuidor','Índice'],cwList.map(a=>`<tr><td>${a.name}</td><td>${a.reg||'-'}</td><td>${fmt(a.p)}</td><td>${fmt(a.c)}</td><td>${percent(pct(a.c,a.p))}</td></tr>`).join(''));
+$('collectorTypes').innerHTML=table(['Componente / defeito (Coletor e Distribuidor)','Grupo','Ocorrências'],collectorComponentGroups.flatMap(g=>groups[g].map(k=>`<tr><td>${k}</td><td>${g}</td><td>${fmt(sum(period,r=>n(r.defects?.[k])))}</td></tr>`)).join(''));
+let visible=visibleRecords();
+$('recordTable').innerHTML=table(['Data','Testador','Matrícula','Soldador coletor','OP','Modelo','Tipo','Qtd.','Pontos','Defeitos','Ações'],visible.map(r=>`<tr><td>${r.date}</td><td>${r.tester}</td><td>${r.testerReg}</td><td>${r.collectorWelder}</td><td>${r.op}</td><td>${r.model}</td><td>${r.type}</td><td>${r.qty}</td><td>${fmt(pointsOf(r))}</td><td>${fmt(computeRecordTotal(r))}</td><td><button onclick="editRec(${r.id})">Editar</button> ${role==='admin'?`<button class="danger" onclick="delRec(${r.id})">Excluir</button>`:''}</td></tr>`).join(''));
+$('modelTable').innerHTML=table(['Modelo','Tipo','Filas','Tubos na altura','Pontos por peça'],models.map(m=>`<tr><td>${m.code}</td><td>${m.type}</td><td>${m.rows}</td><td>${m.height}</td><td>${fmt(m.rows*m.height)}</td></tr>`).join(''));
+}
+renderNovos();
+const TABS=['dash','entry','andon','quality','actions','spc','calib','training','alerts','audit','indic','docs','welders','collector','records','models','config'];
+function show(tab){let t=TABS.includes(tab)?tab:'dash';document.querySelectorAll('aside button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));TABS.forEach(x=>{const el=$(x);if(el)el.classList.toggle('hidden',x!==t)});const nm=$('screenName'),hi=$('screenHint');if(nm)nm.textContent={"dash": "Painel de qualidade", "entry": "Lançamento de peça testada", "estanque": "Teste de estanqueidade", "andon": "Painel Andon", "quality": "Não conformidades (RNC · RT · RC)", "actions": "Ações corretivas e preventivas", "spc": "Controle estatístico do processo", "calib": "Calibração de instrumentos", "training": "Matriz de treinamento", "alerts": "Regras e alertas", "audit": "Trilha de auditoria", "indic": "Indicadores da qualidade", "docs": "Controle de documentos", "welders": "Indicadores por soldador", "collector": "Setor coletor / distribuidor", "records": "Registros", "models": "Cadastro de modelos", "config": "Configurações"}[t]||'';if(hi)hi.textContent={"dash": "Indicadores do período, pontos de solda e vazamentos", "entry": "Um registro por peça testada, com vários defeitos", "estanque": "Pressão, tempo, instrumento e defeitos encontrados", "andon": "Semáforo por linha, ao vivo no chão de fábrica", "quality": "Fichas de RNC, retrabalho e reclamação de cliente", "actions": "CAPA vinculada às fichas e aos lançamentos", "spc": "Carta de controle com limites ±3 desvios-padrão", "calib": "Vencimento calculado automaticamente", "training": "Validade e reciclagem por colaborador", "alerts": "Regras avaliadas a cada lançamento", "audit": "Quem alterou o quê, com data e hora", "indic": "Índice de vazamentos, FPY, PPM, OTIF e custo", "docs": "Versão e revisão de procedimentos", "welders": "Pontos de solda e vazamentos por função", "collector": "Índice do setor coletor e distribuidor", "records": "Lançamentos do teste de solda", "models": "Modelos e pontos por peça", "config": "Metas dos indicadores e parâmetros"}[t]||'';if(t==='andon')renderAndon();if(t==='audit')renderAudit();if(t==='alerts')renderAlerts();}
+window.showTab=show;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function clearForm(){
+ $('form').reset();$('rid').value='';$('date').value=today();$('qty').value=1;$('lot').value=1;$('rows').value=3;$('height').value=10;
+ defeitosLanc=[];renderDefeitos();$('formTitle').textContent='Lançamento de peça testada';updateCalc();atualizaDefTotais();
+}
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ const dt=$('date').value, rowsV=n($('rows').value), heightV=n($('height').value), qtyV=n($('qty').value);
+ if(!dt||!$('tester').value.trim()||!$('testerReg').value.trim()||qtyV<1){alert('Informe data, testador, matrícula e quantidade de peças (mínimo 1).');return}
+ const dup=data.find(x=>x.date===dt&&String(x.op).trim()===$('op').value.trim()&&String(x.model).trim()===$('model').value.trim()&&x.id!==Number($('rid').value));
+ if(dup&&!confirm('Já existe lançamento nesta data com a mesma OP e o mesmo modelo. Registrar mesmo assim?'))return;
+ const r={id:Number($('rid').value)||Date.now()};
+ ['date','shift','tester','testerReg','op','model','type','line','curves','curvesReg','front','frontReg','bottom','bottomReg','collectorWelder','collectorWelderReg'].forEach(k2=>r[k2]=$(k2).value.trim());
+ ['qty','lot','rows','height'].forEach(k2=>r[k2]=n($(k2).value));
+ r.defects={};defectNames.forEach(k2=>r.defects[k2]=0);
+ let somaTotal=0,somaCol=0;r.detalhes=[];
+ defeitosLanc.forEach(d=>{const q=n(d.qtd);if(!d.item||!q)return;r.defects[d.item]=(r.defects[d.item]||0)+q;somaTotal+=q;if(collectorComponentNames.includes(d.item))somaCol+=q;r.detalhes.push({item:d.item,qtd:q,pos:d.pos,obs:d.obs||''})});
+ r.points=rowsV*heightV*qtyV;
+ r.defectsTotal=somaTotal;r.collectorTotal=somaCol;r.defects.total=somaTotal;
+ r.created_at=r.created_at||nowIso(); r.author=whoami();
+ const ix=data.findIndex(x=>x.id===r.id);
+ if(ix>=0){data[ix]=r;audit('registro',r.id,'alteracao','Lançamento '+(r.op||r.model))}
+ else{data.push(r);audit('registro',r.id,'criacao','Lançamento '+(r.op||r.model))}
+ save();clearForm();render();show('records');
+ if(somaTotal>0&&confirm('Lançamento salvo com '+somaTotal+' defeito(s). Abrir a ficha de RNC já vinculada a esta peça?'))openNCFromRecord(r);
+};
+function mirrorLegacy(){try{localStorage.setItem('lantery_v2_data',JSON.stringify(data));localStorage.setItem('lantery_v2_models',JSON.stringify(models))}catch(err){}}
+window.editRec=id=>{let r=data.find(x=>x.id===id);if(!r)return;if(role==='tester'&&(r.tester!==$('tester').value||r.testerReg!==$('testerReg').value)){alert('Somente seus próprios registros.');return}show('entry');$('rid').value=r.id;['date','shift','tester','testerReg','op','model','type','line','curves','curvesReg','front','frontReg','bottom','bottomReg','collectorWelder','collectorWelderReg','qty','lot','rows','height'].forEach(k=>$(k).value=r[k]??'');document.querySelectorAll('[data-def]').forEach(x=>x.value=r.defects?.[x.dataset.def]||0);$('formTitle').textContent='Editar peça testada';updateCalc();updateDefects()};
+window.delRec=id=>{if(role==='admin'&&confirm('Excluir este registro?')){data=data.filter(x=>x.id!==id);save();audit('registro',id,'exclusao','Lançamento removido');render();alert('Registro excluído. A exclusão ficou registrada na trilha de auditoria.')}};
+$('role').onchange=()=>{role=$('role').value;let isMgr=role!=='tester';
+ document.querySelectorAll('aside button').forEach(b=>b.classList.toggle('hidden',!isMgr&&!['entry','records','estanque'].includes(b.dataset.tab)));
+ if(!isMgr){$('tester').value='João da Silva';$('testerReg').value='241';show('entry')}else show('dash');
+ render();renderCriticalStrip()};
+$('clear').onclick=clearForm;
+$('modelForm').onsubmit=e=>{e.preventDefault();let code=$('code').value.trim();if(models.some(m=>m.code.toLowerCase()===code.toLowerCase())){alert('Modelo já cadastrado.');return}models.push({code,type:$('mtype').value,rows:n($('mrows').value),height:n($('mheight').value)});store.models=models;save();saveModels();fillModels();render();audit('modelo',code,'criacao',code);e.target.reset();alert('Modelo cadastrado!')};
+$('export').onclick=()=>{let visible=visibleRecords(),cols=['date','tester','testerReg','shift','op','model','type','line','qty','lot','rows','height','curves','curvesReg','front','frontReg','bottom','bottomReg','collectorWelder','collectorWelderReg','points','defects'];let lines=visible.map(r=>{let o={...r,points:pts(r),defects:def(r)};return cols.map(k=>'"'+String(o[k]??'').replaceAll('"','""')+'"').join(';')});let blob=new Blob(['\ufeff'+[cols.join(';'),...lines].join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lantery_registros.csv';a.click();URL.revokeObjectURL(a.href)};
+
+/* ==========================================================================
+   V3 — TELAS
+   ========================================================================== */
+function sevTag(s){return '<span class="sev '+esc(s)+'">'+esc(s==='critica'?'crítica':s)+'</span>'}
+function statusTag(s){const done=['Fechada','Concluída','Verificada','Vigente','Válido','Ativo','Uso no estoque'].includes(s);const late=s==='Atrasada'||s==='Vencido'||s==='VENCIDA';return '<span class="'+(late?'st-late':(done?'st-done':'st-open'))+'">'+esc(s)+'</span>'}
+
+function renderNovos(){
+ try{
+ renderCriticalStrip();renderNC();renderRetrab();renderReclam();renderActions();renderCalib();renderTrain();renderDocs();
+ renderAlerts();renderRules();renderSpc();renderKpi();renderAndon();renderFeed();renderAudit();buildHeaders();
+ }catch(e){console.error('renderNovos',e)}
+}
+function renderCriticalStrip(){
+ const abertas=store.ncs.concat(store.reclamacoes).filter(x=>x.status!=='Fechada'&&x.severity==='critica');
+ const box=$('criticalStrip');
+ if(!abertas.length){box.style.display='none';return}
+ box.style.display='flex';
+ box.innerHTML='<span class="pulse"></span><span>'+abertas.length+' ficha'+(abertas.length>1?'s':'')+' crítica'+(abertas.length>1?'s':'')+' em aberto</span><span style="font-weight:normal;font-size:12px">'+abertas.map(x=>esc(x.id)+' · '+esc(x.setor||x.line||'-')+' · resp. '+esc(x.owner)+' · prazo '+brdate(x.due)).join(' &nbsp;|&nbsp; ')+'</span><button class="ghost" onclick="showTab(\'quality\')">Ver fichas</button>';
+}
+function fichaRows(kind){
+ const arr=kind==='rnc'?store.ncs:kind==='rt'?store.retrabalhos:store.reclamacoes;
+ const dt=today();
+ const f=$('fichaFilter')?$('fichaFilter').value:'';
+ let list=arr.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ if(f==='critica')list=list.filter(x=>x.severity==='critica');
+ if(f==='atrasada')list=list.filter(x=>x.due<dt&&x.status!=='Fechada');
+ if(f==='aberta')list=list.filter(x=>x.status!=='Fechada');
+ return list;
+}
+function linhaFicha(x,kind){
+ const dt=today();const atraso=x.status==='Fechada'?'—':(x.due<dt?Math.abs(daysBetween(x.due,dt))+' dias':'no prazo');
+ return '<tr onclick="openFicha(\''+x.id+'\')" style="cursor:pointer"><td><b>'+esc(x.id)+'</b></td>'
+ +'<td>'+esc(x.kind==='rc'&&x.cliente?x.cliente:brdate(x.date))+'</td>'
+ +'<td>'+brdate(x.date)+'</td>'
+ +'<td>'+esc(x.setor)+'</td><td>'+esc(x.model)+'</td><td>'+esc(x.op)+'</td><td>'+esc(x.line)+'</td>'
+ +'<td>'+sevTag(x.severity)+'</td><td>'+statusTag(x.status==='Fechada'?'Fechada':(x.due<dt?'Atrasada':x.status))+'</td>'
+ +'<td>'+esc(x.owner)+'</td><td>'+brdate(x.due)+'</td><td>'+esc(atraso)+'</td>'
+ +'<td>'+esc(String(x.desc).slice(0,60))+'</td>'
+ +'<td>'+esc(x.qty) +'</td></tr>';
+}
+function renderNC(){
+ const head='<thead><tr><th>Nº</th><th>Data</th><th>Data</th><th>Setor</th><th>Modelo</th><th>OP</th><th>Linha</th><th>Severidade</th><th>Status</th><th>Responsável</th><th>Prazo</th><th>Atraso</th><th>Descrição</th><th>Qtd.</th></tr></thead>';
+ const cols='<thead><tr><th>Nº</th><th>Cliente/Data</th><th>Emissão</th><th>Setor</th><th>Modelo</th><th>OP</th><th>Linha</th><th>Severidade</th><th>Status</th><th>Responsável</th><th>Prazo</th><th>Atraso</th><th>Descrição</th><th>Qtd.</th></tr></thead>';
+ const rnc=fichaRows('rnc'),rt=fichaRows('rt'),rc=fichaRows('rc');
+ $('ncPanelTitle').textContent='RNC — não conformidade interna';
+ $('ncTable').innerHTML=rnc.length?'<thead><tr>'+['Nº','Data','Emissão','Setor','Modelo','OP','Linha','Severidade','Status','Responsável','Prazo','Atraso','Descrição','Qtd.'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rnc.map(x=>linhaFicha(x,'rnc')).join('')+'</tbody>':'<tbody><tr><td>Nenhuma RNC interna registrada.</td></tr></tbody>';
+ $('rtTable').innerHTML=rt.length?'<thead><tr>'+['Nº','Data','Emissão','Setor','Modelo','OP','Linha','Severidade','Status','Responsável','Prazo','Atraso','Descrição','Qtd.'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rt.map(x=>linhaFicha(x,'rt')).join('')+'</tbody>':'<tbody><tr><td>Nenhuma ficha de retrabalho registrada.</td></tr></tbody>';
+ $('rcTable').innerHTML=rc.length?'<thead><tr>'+['Nº','Cliente','Emissão','Setor','Modelo','OP','Linha','Severidade','Status','Responsável','Prazo','Atraso','Descrição','Qtd.'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rc.map(x=>linhaFicha(x,'rc')).join('')+'</tbody>':'<tbody><tr><td>Nenhuma reclamação de cliente registrada.</td></tr></tbody>';
+}
+function renderRetrab(){
+ const list=store.retrabalhos.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ $('rtTableFull').innerHTML=list.length?table(['Nº','Data','OP','Modelo','Qtd. retrabalhada','Horas','Custo (R$)','Executado por','Verificado por','Reprovou após retrabalho','Destino final','Status'],
+  list.map(r=>'<tr onclick="openFicha(\''+r.id+'\')" style="cursor:pointer"><td><b>'+esc(r.id)+'</b></td><td>'+brdate(r.date)+'</td><td>'+esc(r.op)+'</td><td>'+esc(r.model)+'</td><td>'+esc(r.qtyRework)+'</td><td>'+esc(r.horasRework||'—')+'</td><td>'+fmt(r.custoRetrabalho||0)+'</td><td>'+esc(r.executadoPor||'—')+'</td><td>'+esc(r.verificadoPor||'—')+'</td><td>'+esc(r.reprovou||'—')+'</td><td>'+esc(r.destino)+'</td><td>'+statusTag(r.status)+'</td></tr>').join('')):'<tr><td>Nenhuma ficha de retrabalho.</td></tr>';
+ const tot=list.reduce((t,r)=>t+n(r.custoRetrabalho),0),horas=list.reduce((t,r)=>t+n(r.horasRework),0);
+ $('rtKpis').innerHTML=[['Fichas de retrabalho',fmt(list.length)],['Peças retrabalhadas',fmt(list.reduce((t,r)=>t+n(r.qtyRework),0))],['Horas de retrabalho',fmt(horas)],['Custo de retrabalho (R$)',fmt(tot)]].map(x=>'<div class="kpi"><label>'+x[0]+'</label><strong>'+x[1]+'</strong></div>').join('');
+}
+function renderReclam(){
+ const list=store.reclamacoes.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ $('rcTableFull').innerHTML=list.length?table(['Nº','Cliente','Contato','NF/Pedido','Reclamação em','Peça recebida','Tipo','Garantia','Custo (R$)','Retorno ao cliente','Prazo do retorno','Status'],
+  list.map(r=>'<tr onclick="openFicha(\''+r.id+'\')" style="cursor:pointer"><td><b>'+esc(r.id)+'</b></td><td>'+esc(r.cliente)+'</td><td>'+esc(r.contatoCliente)+'</td><td>'+esc(r.nNF)+'</td><td>'+brdate(r.dataReclamacao)+'</td><td>'+brdate(r.dataRecebimento)+'</td><td>'+esc(r.tipoReclamacao)+'</td><td>'+esc(r.garantia)+'</td><td>'+fmt(r.custoEnvolvido||0)+'</td><td>'+esc(r.respRetorno)+'</td><td>'+brdate(r.prazoRetorno)+'</td><td>'+statusTag(r.status)+'</td></tr>').join('')):'<tr><td>Nenhuma reclamação de cliente.</td></tr>';
+}
+function renderActions(){
+ const dt=today(),f=$('cpFilter').value;
+ let list=store.capas.slice().sort((a,b)=>String(a.due).localeCompare(String(b.due)));
+ if(f==='open')list=list.filter(c=>c.status!=='Concluída'&&c.status!=='Verificada');
+ if(f==='late')list=list.filter(c=>c.due<dt&&c.status!=='Concluída'&&c.status!=='Verificada');
+ if(f==='done')list=list.filter(c=>c.status==='Concluída'||c.status==='Verificada');
+ $('cpTable').innerHTML=list.length?table(['Nº','Tipo','Ficha vinculada','Responsável','Descrição','Prazo','Prioridade','Status','Evidência','Ações'],
+  list.map(c=>{const late=c.due<dt&&c.status!=='Concluída'&&c.status!=='Verificada';
+   return '<tr><td>'+esc(c.id)+'</td><td>'+esc(c.type)+'</td><td>'+esc(c.ncId||c.recId||'—')+'</td><td>'+esc(c.owner)+'</td><td>'+esc(c.desc)+'</td><td>'+brdate(c.due)+'</td><td>'+esc(c.priority)+'</td><td>'+statusTag(late?'Atrasada':c.status)+'</td><td>'+esc(c.evidence||'—')+'</td><td><button onclick="editCP(\''+c.id+'\')">Editar</button> <button class="danger" onclick="delCap(\''+c.id+'\')">Excluir</button></td></tr>'}).join('')):'<tr><td>Nenhuma ação registrada.</td></tr>';
+ $('cpNc').innerHTML='<option value="">— nenhuma —</option>'+store.ncs.concat(store.retrabalhos,store.reclamacoes).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.id)+' · '+esc(x.desc).slice(0,60)+'</option>').join('');
+ $('cpRec').innerHTML='<option value="">— nenhum —</option>'+data.slice(-60).reverse().map(r=>'<option value="'+r.id+'">'+esc(r.date)+' · OP '+esc(r.op)+' · '+esc(r.model)+'</option>').join('');
+}
+function renderCalib(){
+ const dt=today();
+ $('calTable').innerHTML=store.calibs.length?table(['Instrumento','TAG','Fabricante','Série','Local / uso','Responsável','Última','Periodicidade','Próxima','Situação','Ações'],
+  store.calibs.map(c=>{const prox=c.next||addMonths(c.last,c.period);const dias=daysBetween(dt,prox);
+   const sit=dias<0?'<b style="color:#a52331">VENCIDA há '+Math.abs(dias)+' dias</b>':(dias<=30?'<b style="color:#8a5a09">vence em '+dias+' dias</b>':'em dia');
+   return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.tag)+'</td><td>'+esc(c.mfr)+'</td><td>'+esc(c.serial)+'</td><td>'+esc(c.loc)+'</td><td>'+esc(c.owner)+'</td><td>'+brdate(c.last)+'</td><td>'+esc(c.period)+' meses</td><td>'+brdate(prox)+'</td><td>'+sit+'</td><td><button onclick="editCal(\''+c.id+'\')">Editar</button> <button class="danger" onclick="delArr(\'calibs\',\''+c.id+'\')">Excluir</button></td></tr>'}).join('')):'<tr><td>Nenhum instrumento cadastrado.</td></tr>';
+}
+function renderTrain(){
+ const dt=today();
+ $('trTable').innerHTML=store.trainings.length?table(['Colaborador','Matrícula','Função','Treinamento','Realizado','Validade','Vence em','Status','Ações'],
+  store.trainings.map(t=>{const prox=t.next||addMonths(t.date,t.period||12);const dias=daysBetween(dt,prox);
+   const st=t.status==='Cancelado'?'Cancelado':(dias<0?'Vencido':(dias<=30?'A vencer':'Válido'));
+   return '<tr><td>'+esc(t.name)+'</td><td>'+esc(t.reg)+'</td><td>'+esc(t.role)+'</td><td>'+esc(t.course)+'</td><td>'+brdate(t.date)+'</td><td>'+brdate(prox)+'</td><td>'+(isNaN(dias)?'—':dias+' dias')+'</td><td>'+statusTag(st)+'</td><td><button onclick="editTr(\''+t.id+'\')">Editar</button> <button class="danger" onclick="delArr(\'trainings\',\''+t.id+'\')">Excluir</button></td></tr>'}).join('')):'<tr><td>Nenhum treinamento registrado.</td></tr>';
+}
+function renderDocs(){
+ $('docTable').innerHTML=store.docs.length?table(['Código','Título','Tipo','Versão','Revisão','Próxima revisão','Elaborado por','Aprovado por','Status','Ações'],
+  store.docs.map(d=>{const venc=d.next&&d.next<today();return '<tr><td><b>'+esc(d.code)+'</b></td><td>'+esc(d.title)+'</td><td>'+esc(d.type)+'</td><td>'+esc(d.version)+'</td><td>'+brdate(d.date)+'</td><td>'+brdate(d.next)+(venc?' <b style="color:#a52331">vencida</b>':'')+'</td><td>'+esc(d.author)+'</td><td>'+esc(d.approver)+'</td><td>'+statusTag(d.status)+'</td><td><button onclick="editDoc(\''+d.id+'\')">Editar</button> <button class="danger" onclick="delArr(\'docs\',\''+d.id+'\')">Excluir</button></td></tr>'}).join('')):'<tr><td>Nenhum documento cadastrado.</td></tr>';
+}
+function renderRules(){
+ $('rlTable').innerHTML=store.rules.length?table(['Regra','Tipo','Grupo','Condição','Prioridade','Mensagem','Ações'],
+  store.rules.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.type)+'</td><td>'+esc(r.group||'—')+'</td><td>'+((r.type==='defectRate'||r.type==='groupRate')?'acima de '+fmt(r.threshold)+'%':'sempre que ocorrer')+'</td><td>'+esc(r.sev)+'</td><td>'+esc(r.msg)+'</td><td><button onclick="editRule(\''+r.id+'\')">Editar</button> <button class="danger" onclick="delArr(\'rules\',\''+r.id+'\')">Excluir</button></td></tr>').join('')):'<tr><td>Nenhuma regra cadastrada.</td></tr>';
+}
+function renderAlerts(){
+ const f=$('alFilter').value;let list=store.alerts.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+ if(f==='open')list=list.filter(a=>!a.read);
+ $('alertList').innerHTML=list.length?list.map(a=>'<div class="alertrow '+(a.severity==='critico'?'high ':'')+(a.read?'read':'')+'"><div class="am"><b>'+esc(a.title)+'</b><div class="note">'+esc(a.msg)+' · '+brNow(a.created_at)+'</div></div><div style="white-space:nowrap"><button onclick="markRead(\''+a.id+'\')">'+(a.read?'Reabrir':'Marcar lido')+'</button></div></div>').join(''):'<p class="muted">Nenhum alerta.</p>';
+}
+function renderSpc(){
+ const st=spcStats(null);
+ const W=760,H=260,PL=54,PR=16,PT=28,PB=40;
+ const n2=st.vals.length||1;
+ const mx=Math.max(st.up!=null?st.up:0,...st.vals,1)*1.12;
+ const X=i=>PL+(n2===1?0:(i*(W-PL-PR)/(n2-1)));
+ const Y=v=>H-PB-(v/mx)*(H-PT-PB);
+ const grid=[0,.25,.5,.75,1].map(f=>{const v=mx*f;return '<line x1="'+PL+'" y1="'+Y(v)+'" x2="'+(W-PR)+'" y2="'+Y(v)+'" stroke="#eef1f6"/><text x="'+(PL-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="10" fill="#6d788a">'+v.toFixed(1)+'</text>'}).join('');
+ const eixo=st.ks.map((k,i)=>'<text x="'+X(i)+'" y="'+(H-PB+16)+'" text-anchor="middle" font-size="10" fill="#6d788a">S'+k+'</text>').join('');
+ const linha=st.vals.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+ let linhas='';
+ if(st.m!=null){
+  linhas='<line x1="'+PL+'" y1="'+Y(st.m)+'" x2="'+(W-PR)+'" y2="'+Y(st.m)+'" stroke="#2F5D9E" stroke-width="1.5"/>'
+  +'<line x1="'+PL+'" y1="'+Y(st.up)+'" x2="'+(W-PR)+'" y2="'+Y(st.up)+'" stroke="#c43d4b" stroke-dasharray="6 4"/>'
+  +'<line x1="'+PL+'" y1="'+Y(st.lo)+'" x2="'+(W-PR)+'" y2="'+Y(st.lo)+'" stroke="#c43d4b" stroke-dasharray="6 4"/>'
+  +'<text x="'+(W-PR)+'" y="'+(Y(st.up)-6)+'" text-anchor="end" font-size="10" fill="#c43d4b">LSC '+st.up.toFixed(2)+'</text>'
+  +'<text x="'+(W-PR)+'" y="'+(Y(st.m)-6)+'" text-anchor="end" font-size="10" fill="#2F5D9E">média '+st.m.toFixed(2)+'</text>'
+  +'<text x="'+(W-PR)+'" y="'+(Y(st.lo)+14)+'" text-anchor="end" font-size="10" fill="#c43d4b">LIC '+st.lo.toFixed(2)+'</text>';
+ }
+ const pontos=st.vals.map((v,i)=>'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4" fill="'+(st.up!=null&&v>st.up?'#c43d4b':'#2F5D9E')+'"><title>Semana '+st.ks[i]+': '+v.toFixed(2)+'%</title></circle>').join('');
+ $('spcChart').innerHTML='<div class="spcwrap"><svg viewBox="0 0 '+W+' '+H+'">'+grid+eixo+linhas
+  +'<polyline points="'+linha+'" fill="none" stroke="#2F5D9E" stroke-width="2"/>'+pontos
+  +'<text x="'+PL+'" y="16" font-size="11" fill="#1b2638">Índice de vazamentos por semana (%) — '+(st.m==null?'sem dados':'média '+st.m.toFixed(2)+'%')+'</text>'
+  +'<text x="'+PL+'" y="'+(H-4)+'" font-size="9" fill="#6d788a">Limites ±3 desvios-padrão calculados a partir dos próprios dados do período.</text></svg></div>';
+ $('spcTable').innerHTML=st.ks.length?table(['Semana','Peças testadas no período','Pontos de solda','Vazamentos','Índice (%)','Situação'],
+  st.ks.map((k,i)=>{const b=st.by[k];const v=st.vals[i];const fora=st.up!=null&&v>st.up;
+   return '<tr><td>S'+k+'</td><td>'+fmt(b.q)+'</td><td>'+fmt(b.p)+'</td><td>'+fmt(b.d)+'</td><td>'+v.toFixed(3)+'</td><td>'+(fora?'<b style="color:#a52331">acima do LSC</b>':'dentro dos limites')+'</td></tr>'}).join('')):'<tr><td>Sem dados.</td></tr>';
+}
+function renderKpi(){
+ const k=kpiValues(),c=k.cfg;
+ const linha=(nome,val,meta,ok,formula)=>'<tr><td><b>'+nome+'</b><div class="note">'+formula+'</div></td><td><b>'+val+'</b></td><td>'+meta+'</td><td>'+(ok?'<span class="st-done">dentro da meta</span>':'<span class="st-late">fora da meta</span>')+'</td></tr>';
+ const retra=k.retra,rateF=k.rate;
+ $('kpiTable').innerHTML='<thead><tr><th>Indicador</th><th>Resultado</th><th>Meta</th><th>Situação</th></tr></thead><tbody>'
+ +linha('Índice de vazamentos / pontos',rateF.toFixed(3)+'%',fmt(c.rateTarget)+'%',rateF<=c.rateTarget,'Total de vazamentos ÷ pontos de solda do período')
+ +linha('FPY — First Pass Yield',k.fpy.toFixed(2)+'%',fmt(c.fpyTarget)+'%',k.fpy>=c.fpyTarget,'Peças aprovadas de primeira ÷ peças testadas')
+ +linha('PPM — defeitos por milhão',fmt(Math.round(k.ppm)),'—',true,'Vazamentos ÷ pontos de solda × 1.000.000')
+ +linha('OTIF — ações no prazo',k.otif.toFixed(1)+'%',fmt(c.otifTarget)+'%',k.otif>=c.otifTarget,'CAPAs concluídas dentro do prazo ÷ CAPAs abertas')
+ +linha('Custo da má qualidade','R$ '+fmt(k.custo),'—',true,'Horas e fichas de retrabalho × valor da hora (R$ '+fmt(c.hourCost)+')')
+ +linha('Peças retrabalhadas',fmt(retra),'—',true,'Soma da quantidade retrabalhada nas fichas RT')
+ +linha('Peças testadas',fmt(k.Q),'—',true,'Soma da quantidade de peças por lançamento')
+ +linha('Pontos de solda',fmt(k.P),'—',true,'Filas × tubos na altura × quantidade de peças')
+ +'</tbody>';
+}
+function renderAndon(){
+ const dt=$('year').value||'2026',mm=$('month').value||'all',hoje=today();
+ const linhas={};
+ data.forEach(r=>{const k=(r.line&&String(r.line).trim())||'Sem linha';linhas[k]=linhas[k]||{line:k,ncs:[],itens:0,flow:0};
+  if(String(r.date).startsWith(dt)&&(mm==='all'||String(r.date).slice(5,7)===mm)){linhas[k].itens++;linhas[k].flow+=computeRecordTotal(r)}});
+ store.ncs.concat(store.retrabalhos,store.reclamacoes).filter(x=>x.status!=='Fechada').forEach(x=>{
+  const k=(x.line&&String(x.line).trim())||'Sem linha';linhas[k]=linhas[k]||{line:k,ncs:[],itens:0,flow:0};linhas[k].ncs.push(x)});
+ const cards=Object.values(linhas).sort((a,b)=>b.ncs.length-a.ncs.length||String(a.line).localeCompare(String(b.line)));
+ $('andonBoard').innerHTML=cards.length?cards.map(c=>{
+  const st=spcStats(rows=>rows.filter(r=>((r.line&&String(r.line).trim())||'Sem linha')===c.line));
+  const crit=c.ncs.filter(x=>x.severity==='critica').length;
+  const estavel=st.m==null?true:(st.up==null||st.vals.every(v=>v<=st.up));
+  const cls=c.ncs.length?(crit||!estavel?'red':'amber'):(estavel?'green':'gray');
+  const atrasada=c.ncs.some(x=>x.due<hoje);
+  return '<div class="andoncard '+(cls==='green'?'':cls)+' '+(cls==='red'?'blink':'')+'" onclick="showTab(\'quality\')">'
+  +'<div style="display:flex;justify-content:space-between;align-items:flex-start"><h3>Linha '+esc(c.line)+'</h3><span style="font-size:10px;opacity:.9">'+(cls==='red'?'CRÍTICO':cls==='amber'?'ATENÇÃO':cls==='green'?'ESTÁVEL':'SEM DADOS')+'</span></div>'
+  +'<div class="big">'+(st.m==null?'—':st.m.toFixed(2)+'%')+'</div>'
+  +'<div class="sub">'+c.ncs.length+' ficha(s) aberta(s) · '+crit+' crítica(s)'+(atrasada?' · <b>prazo vencido</b>':'')+'</div>'
+  +'<div class="sub">'+fmt(c.itens)+' peças no período · '+fmt(c.flow)+' vazamentos · '+(st.m==null?'sem dados no período':(estavel?'processo estável':'fora de controle'))+'</div></div>'}).join(''):'<p class="muted">Sem linhas registradas no período.</p>';
+}
+function renderFeed(){
+ $('feedList').innerHTML=data.length?data.slice(-12).reverse().map(r=>{const t=computeRecordTotal(r);
+  return '<div class="feeditem"><span>'+brdate(r.date)+' · <b>'+esc(r.tester)+'</b> lançou '+fmt(r.qty)+' peça(s) — '+esc(r.model)+' · OP '+esc(r.op)+' · linha '+esc(r.line||'—')+'</span><span class="t">'+fmt(pointsOf(r))+' pts · '+(t?'<b style="color:#a52331">'+fmt(t)+' defeito(s)</b>':'sem defeito')+'</span></div>'}).join(''):'<p class="muted">Sem lançamentos no período.</p>';
+}
+function renderAudit(){
+ const f=$('auFilter')?$('auFilter').value:'';
+ let list=store.audit.slice();
+ if(f)list=list.filter(a=>a.entity===f);
+ list=list.sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,200);
+ $('auTable').innerHTML=list.length?table(['Data e hora','Quem','Entidade','ID','Ação','Detalhe'],
+  list.map(a=>'<tr><td>'+brNow(a.at)+'</td><td>'+esc(a.who)+'</td><td>'+esc(a.entity)+'</td><td>'+esc(a.entityId)+'</td><td>'+esc(a.action)+'</td><td>'+esc(a.detail)+'</td></tr>').join('')):'<tr><td>Nenhum evento registrado.</td></tr>';
+}
+function buildHeaders(){
+ const el=$('dbInfo');if(!el)return;
+ el.innerHTML=table(['Recurso','Situação'],[
+  ['Arquivo','Demonstração visual — roda no navegador, sem servidor'],
+  ['Dados','Guardados neste navegador (localStorage). Não sincronizam entre computadores.'],
+  ['Tempo real','Ao vivo dentro desta aba: o painel responde na hora ao lançamento'],
+  ['Para uso real','Hospedar o arquivo e ligar banco de dados (Supabase) + login e permissões'],
+  ['Autenticação','Não existe ainda — a troca de perfil é apenas demonstração'],
+  ['Trilha de auditoria','Ativa: toda inclusão e exclusão registra autor, data e hora']]);
+}
+/* ---------- fichas (RNC / RT / RC) ---------- */
+function openFicha(id){
+ const all=store.ncs.concat(store.retrabalhos,store.reclamacoes);
+ const x=all.find(f=>String(f.id)===String(id));
+ if(!x)return;
+ modoFicha=x.kind;
+ renderFichaHead();
+ fillFicha(x);
+ showTab('quality');
+ $('fichaMask').style.display='block';
+ if($('fichaDoc'))$('fichaDoc').className='mask '+x.kind;
+}
+function closeFicha(){$('fichaMask').style.display='none'}
+function renderFichaHead(){
+ const f=fichaAtual();
+ $('fichaKind').value=f.k;
+ $('fichaTitulo').textContent=f.desc.toUpperCase();
+ $('fichaCodigo').textContent=(f.k==='rnc'?'F.01.01.00':f.k==='rt'?'F.01.02.00':'F.01.03.00');
+ $('fichaDesc').innerHTML=f.desc;
+ document.querySelectorAll('[data-kindbox]').forEach(el=>el.classList.toggle('hidden',el.dataset.kindbox!==f.k));
+ $('fichaDoc').className='mask '+f.k;
+ if(f.k==='rt'){const t=store.retrabalhos;const nx=t.length+1;$('fcId').value='RT-2026-'+String(nx).padStart(4,'0')}
+ else if(f.k==='rc'){const t=store.reclamacoes;const nx=t.length+1;$('fcId').value='RC-2026-'+String(nx).padStart(4,'0')}
+ else{const t=store.ncs;const nx=t.length+1;$('fcId').value='RNC-2026-'+String(nx).padStart(4,'0')}
+ if(!$('fcData').value)$('fcData').value=today();
+}
+function fillFicha(x){
+ const set=(id,v)=>{const e=$(id);if(e)e.value=v==null?'':v};
+ set('fcIdx',x?x.id:'');set('fcId',x?x.id:'');
+ set('fcData',x?x.date:today());set('fcOp',x?x.op:'');set('fcModel',x?x.model:'');
+ set('fcSetor',x?x.setor:'Teste');set('fcRespReg',x?x.foundByReg||'':'');
+ set('fcLinha',x?x.line:'');set('fcEndRetrab',x?x.enderecoRetrab:'');set('fcLine',x?x.line:'');
+ set('fcCliente',x?x.cliente||'':'');
+ set('fcMatricula',x?x.matricula||'':'');
+ set('fcQtdTotal',x?x.qty:'');
+ set('fcQtdRework',x?x.qtyRework:'');
+ set('fcUnidade',x?x.unit||'peça':'peça');
+ set('fcTipoFalha',x?x.tipoFalha:'');
+ set('fcOp2',x?x.op2:'');set('fcLot',x?x.lot:'');
+ set('fcDesc',x?x.desc:'');
+ set('fcEspecifico',x?x.especifico:'');
+ set('fcEncontrado',x?x.encontrado:'');
+ set('fcCause',x?x.cause:'');set('fcRespCausa',x?x.respCausa:'');
+ set('fcAcaoImed',x?x.acaoImediata:'');set('fcRespImed',x?x.respImediata:'');
+ set('fcPrazoImed',x?x.prazoImediato:'');
+ set('fcPlano',x?x.plano:'');set('fcRespPlano',x?x.respPlano:'');set('fcPrazoPlano',x?x.prazoPlano:'');
+ set('fcAvaliacao',x?x.avaliacaoQualidade:'');
+ set('fcVerifNome',x?x.verifNome:'');set('fcVerifData',x?x.verifData:'');
+ set('fcEficacia',x?x.eficacia:'');set('fcDataVerif',x?x.dataVerificacao:'');
+ set('fcCusto',x?x.custoRetrabalho:'');
+ set('fcFechResp',x?x.fechResp:'');set('fcFechArea',x?x.fechArea:'');set('fcFechData',x?x.fechData:'');
+ set('fcSeveridade',x?x.severity:'maior');set('fcStatus',x?x.status:'Aberta');
+ set('fcDestino',x?x.destino:'Retrabalhar');set('fcOwner',x?x.owner:'');
+ set('fcDue',x?x.due:'');
+ /* RT */
+ set('fcHoras',x?x.horasRework:'');
+ set('fcHoraValor',x?x.valorHora:'');set('fcReexecutado',x?x.executadoPor:'');set('fcReverificado',x?x.verificadoPor:'');
+ set('fcReprovou',x?x.reprovou:'Não');set('fcDestinoFinal',x?(x.destinoFinal||x.destino):'Uso no estoque');
+ /* RC */
+ set('fcContato',x?x.contatoCliente:'');set('fcNF',x?x.nNF:'');set('fcDataRec',x?x.dataReclamacao:'');
+ set('fcDataCheg',x?x.dataRecebimento:'');set('fcTipoRec',x?x.tipoReclamacao:'');
+ set('fcGarantia',x?x.garantia:'Sim');set('fcCustoEnv',x?x.custoEnvolvido:'');
+ set('fcRespRetorno',x?x.respRetorno:'');set('fcPrazoRetorno',x?x.prazoRetorno:'');
+ set('fcConclusaoCliente',x?x.conclusaoCliente:'');set('fcDataEnvio',x?x.dataEnvio:'');
+ /* checkboxes */
+ const imp=(x&&x.impacto)||[];
+ document.querySelectorAll('[data-impacto]').forEach(c=>{c.checked=imps(imp,c.dataset.impacto)});
+ document.querySelectorAll('[data-setor-box]').forEach(c=>{c.checked=!!x&&String(x.setor).split(',').map(s=>s.trim()).indexOf(c.dataset.setorBox)>=0});
+ document.querySelectorAll('[data-destino-box]').forEach(c=>{c.checked=!!x&&String(x.destino).split(',').map(s=>s.trim()).indexOf(c.dataset.destinoBox)>=0});
+ const hist=$('fcHistorico');
+ hist.innerHTML=(x&&x.audit&&x.audit.length)?'<b>Histórico desta ficha</b><br>'+x.audit.map(h=>'• '+brNow(h.at)+' — '+esc(h.who)+': '+esc(h.text)).join('<br>'):'<span class="muted">Sem histórico — ficha nova.</span>';
+}
+function imps(imp,nome){return imp.some(v=>String(v).toLowerCase().indexOf(String(nome).toLowerCase())>=0)}
+function fichaForm(){
+ const v=id=>{const e=$(id);return e?e.value.trim():''};
+ const imp=[];document.querySelectorAll('[data-impacto]').forEach(c=>{if(c.checked)imp.push(c.dataset.impacto)});
+ const setores=[];document.querySelectorAll('[data-setor-box]').forEach(c=>{if(c.checked)setores.push(c.dataset.setorBox)});
+ const destinos=[];document.querySelectorAll('[data-destino-box]').forEach(c=>{if(c.checked)destinos.push(c.dataset.destinoBox)});
+ return {id:v('fcId'),kind:$('fichaKind').value,date:v('fcData'),op:v('fcOp'),op2:v('fcOp2'),model:v('fcModel'),
+  setor:setores.join(', ')||v('fcSetor'),line:v('fcLinha'),enderecoRetrab:v('fcEndRetrab'),cliente:v('fcCliente'),
+  matricula:v('fcMatricula'),foundBy:v('fcFoundBy'),foundByReg:v('fcRespReg'),qty:n(v('fcQtdTotal')),
+  qtyRework:n(v('fcQtdRework')),unit:v('fcUnidade'),tipoFalha:v('fcTipoFalha'),lot:v('fcLot'),severity:v('fcSeveridade'),
+  status:v('fcStatus'),owner:v('fcOwner'),due:v('fcDue'),setorDestino:v('fcSetor'),
+  desc:v('fcDesc'),especifico:v('fcEspecifico'),encontrado:v('fcEncontrado'),cause:v('fcCause'),respCausa:v('fcRespCausa'),
+  acaoImediata:v('fcAcaoImed'),respImediata:v('fcRespImed'),prazoImediato:v('fcPrazoImed'),
+  plano:v('fcPlano'),respPlano:v('fcRespPlano'),prazoPlano:v('fcPrazoPlano'),avaliacaoQualidade:v('fcAvaliacao'),
+  verifNome:v('fcVerifNome'),verifData:v('fcVerifData'),eficacia:v('fcEficacia'),dataVerificacao:v('fcDataVerif'),
+  custoRetrabalho:n(v('fcCusto')),fechResp:v('fcFechResp'),fechArea:v('fcFechArea'),fechData:v('fcFechData'),
+  impacto:imp,destino:destinos.join(', ')||v('fcDestino'),
+  horasRework:n(v('fcHoras')),valorHora:n(v('fcHoraValor')),executadoPor:v('fcReexecutado'),verificadoPor:v('fcReverificado'),
+  reprovou:v('fcReprovou'),
+  contatoCliente:v('fcContato'),nNF:v('fcNF'),dataReclamacao:v('fcDataRec'),dataRecebimento:v('fcDataCheg'),
+  tipoReclamacao:v('fcTipoRec')||v('fcTipoFalha'),garantia:v('fcGarantia'),custoEnvolvido:n(v('fcCustoEnv')),
+  respRetorno:v('fcRespRetorno'),prazoRetorno:v('fcPrazoRetorno'),conclusaoCliente:v('fcConclusaoCliente'),dataEnvio:v('fcDataEnvio')};
+}
+function saveFicha(){
+ const f=fichaForm();
+ if(!f.id||!f.date||!f.desc||!f.owner||!f.due){alert('Preencha Nº, data de emissão, descrição da não conformidade, responsável e prazo.');return}
+ const arr=f.kind==='rnc'?store.ncs:f.kind==='rt'?store.retrabalhos:store.reclamacoes;
+ const i=arr.findIndex(x=>String(x.id)===String(f.id));
+ if(i>=0){f.created_at=arr[i].created_at||nowIso();f.audit=arr[i].audit||[];f.audit.push({at:nowIso(),who:whoami(),text:'Ficha alterada'});arr[i]=f}
+ else{f.created_at=nowIso();f.author=whoami();f.audit=[{at:nowIso(),who:whoami(),text:'Ficha criada'}];arr.unshift(f)}
+ if(f.severity==='critica'&&f.status!=='Fechada'&&i<0)pushAlert(alerta('critico',f.kind==='rc'?'Reclamação de cliente aberta':'NC crítica registrada',f.id+' — '+f.desc.slice(0,90),f.id,'nc'));
+ const cfg=store.config||{};
+ if(f.kind==='rt'){
+  const horas=n(f.horasRework);
+  if(!f.custoRetrabalho&&horas)f.custoRetrabalho=horas*n(f.valorHora||cfg.hourCost);
+ }
+ if((f.kind==='rnc'||f.kind==='rc')&&f.custoRetrabalho)$('fcCusto').value=f.custoRetrabalho;
+ store.config=cfg;store.alerts=store.alerts||[];
+ persist();audit(f.kind,f.id,i>=0?'alteracao':'criacao',(f.kind.toUpperCase())+' — '+f.desc.slice(0,80));
+ render();touch();renderNovos();alert('Ficha '+f.id+' salva.');closeFicha();
+}
+function newFicha(kind){
+ modoFicha=kind;renderFichaHead();fillFicha(null);
+ document.querySelectorAll('[data-impacto]').forEach(c=>c.checked=false);
+ document.querySelectorAll('[data-setor-box]').forEach(c=>c.checked=false);
+ document.querySelectorAll('[data-destino-box]').forEach(c=>c.checked=false);
+ $('fichaMask').style.display='block';showTab('quality');
+}
+function openNCFromRecord(r){
+ modoFicha='rnc';renderFichaHead();fillFicha(null);
+ const set=(id,v)=>{const e=$(id);if(e)e.value=v==null?'':v};
+ set('fcData',r.date);set('fcOp',r.op);set('fcModel',r.model);set('fcLinha',r.line);set('fcLot',r.lot);
+ set('fcQtdTotal',r.qty);set('fcQtdRework',0);set('fcSets',r.type);set('fcFoundBy',r.tester);set('fcRespReg',r.testerReg);
+ set('fcSetor','Teste');set('fcSeveridade','maior');set('fcStatus','Aberta');set('fcDestino','Retrabalhar');
+ set('fcModel',r.model);set('fcAjust',r.model);
+ const itens=(r.detalhes||[]).filter(d=>n(d.qtd)>0).map(d=>d.item+' ('+n(d.qtd)+'x'+(d.obs?' — '+d.obs:'')+')').join('; ');
+ set('fcEncontrado',itens||(computeRecordTotal(r)+' defeito(s) no teste de estanqueidade.'));
+ set('fcDesc','Vazamento detectado no teste de estanqueidade — '+r.model+' · OP '+r.op);
+ set('fcEspecifico','Estanqueidade conforme IT-012 — pressão de teste '+(estanque&&estanque.pressao?estanque.pressao+' bar':'6 bar')+' por '+(estanque&&estanque.tempo?estanque.tempo+' s':'60 s'));
+ set('fcOwner',r.tester);set('fcDue',addMonths(today(),1));set('fcUnidade','peça');
+ $('fichaMask').style.display='block';showTab('quality');
+}
+function openRTFromRecord(r,reprovou){
+ modoFicha='rt';renderFichaHead();fillFicha(null);
+ const set=(id,v)=>{const e=$(id);if(e)e.value=v==null?'':v};
+ set('fcData',today());set('fcOp',r.op);set('fcModel',r.model);set('fcLinha',r.line);set('fcFoundBy',r.tester);
+ set('fcQtdTotal',r.qty);set('fcQtdRework',r.qty);set('fcDestinoFinal','Uso no estoque');set('fcReprovou',reprovou?'Sim':'Não');
+ set('fcDesc','Retrabalho da peça reprovada no teste de estanqueidade — '+r.model+' · OP '+r.op);
+ set('fcEspecifico','Reparo conforme procedimento de solda e reteste de estanqueidade');
+ set('fcEncontrado',(r.detalhes||[]).filter(d=>n(d.qtd)>0).map(d=>d.item+' ('+d.qtd+'x)').join('; ')||'Defeitos de solda a reparar');
+ set('fcOwner',r.tester);set('fcDue',today());set('fcUnidade','peça');set('fcSeveridade','maior');set('fcStatus','Em andamento');
+ set('fcHoras',Math.max(1,Math.round(computeRecordTotal(r)*(store.config.minPerDefect||25)/60*10)/10));
+ $('fichaMask').style.display='block';showTab('quality');
+}
+window.openFicha=openFicha;window.closeFicha=closeFicha;window.newFicha=newFicha;window.saveFicha=saveFicha;
+window.openNCFromRecord=openNCFromRecord;window.openRTFromRecord=openRTFromRecord;
+window.editCP=editCP;window.delCap=delCap;window.editCal=editCal;window.editTr=editTr;window.editDoc=editDoc;
+window.editRule=editRule;window.delArr=delArr;window.markRead=markRead;
+window.estanqueSalvar=estanqueSalvar;window.estanqueAprovar=estanqueAprovar;window.estanqueReprovar=estanqueReprovar;
+
+
+/* ---------- listas de apoio ---------- */
+function renderListas(){
+ if($('setorList'))$('setorList').innerHTML=SETORES.map(x=>'<option>'+esc(x)+'</option>').join('');
+ if($('destinoList'))$('destinoList').innerHTML=DESTINOS.map(x=>'<option>'+esc(x)+'</option>').join('');
+ if($('impactos'))$('impactos').innerHTML=IMPACTOS.map(x=>'<label class="fcheck"><input type="checkbox" data-impacto="'+esc(x)+'">'+esc(x)+'</label>').join('');
+ if($('setoresEmit'))$('setoresEmit').innerHTML=SETORES.map(x=>'<label class="fcheck"><input type="checkbox" data-setor-box="'+esc(x)+'">'+esc(x)+'</label>').join('');
+ if($('destinosEmit'))$('destinosEmit').innerHTML=DESTINOS.map(x=>'<label class="fcheck"><input type="checkbox" data-destino-box="'+esc(x)+'">'+esc(x)+'</label>').join('');
+ if($('rlGroup'))$('rlGroup').innerHTML='<option value="">— qualquer —</option>'+Object.keys(groups).map(g=>'<option>'+esc(g)+'</option>').join('');
+ if($('esDate')&&!$('esDate').value)$('esDate').value=today();
+ const d=$('defeitoBase');if(d)d.innerHTML=DEF_DEFAULT.split('|').map(x=>'<option>'+esc(x)+'</option>').join('');
+}
+/* ---------- defeitos múltiplos por peça ---------- */
+function itemOptions(sel){
+ return Object.entries(groups).map(([g,itens])=>'<optgroup label="'+esc(g)+'">'+itens.map(i=>'<option value="'+esc(i)+'"'+(i===sel?' selected':'')+'>'+esc(i)+'</option>').join('')+'</optgroup>').join('');
+}
+function addDefeito(pre){
+ const d=pre||{item:'',qtd:1,pos:'Frente curvas',obs:''};
+ defeitosLanc.push(d);
+ renderDefeitos();
+}
+function removeDefeito(i){defeitosLanc.splice(i,1);renderDefeitos()}
+function renderDefeitos(){
+ const host=$('defList');if(!host)return;
+ if(!defeitosLanc.length){host.innerHTML='<p class="muted" style="padding:8px 0">Nenhum defeito lançado. Use "Adicionar defeito" se houver vazamento.</p>'}
+ else{
+  host.innerHTML='<div class="defline" style="border-bottom:1px solid var(--line);padding-bottom:4px"><span class="lbl">GRUPO / ITEM</span><span class="lbl">ITEM ESPECÍFICO</span><span class="lbl">QTD.</span><span class="lbl">POSIÇÃO NA PEÇA</span><span class="lbl">OBSERVAÇÃO</span><span class="lbl"></span></div>'
+  +defeitosLanc.map((d,i)=>{
+   const grupoAlvo=Object.entries(groups).find(([g,its])=>its.includes(d.item));
+   return '<div class="defline">'
+   +'<select onchange="defGrupo('+i+',this.value)">'+Object.keys(groups).map(g=>'<option value="'+esc(g)+'"'+(grupoAlvo&&grupoAlvo[0]===g?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select>'
+   +'<select onchange="defItem('+i+',this.value)"><option value="">— escolha o item —</option>'+itemOptions(d.item)+'</select>'
+   +'<input type="number" min="0" step="1" value="'+n(d.qtd)+'" oninput="defQtd('+i+',this.value)">'
+   +'<select onchange="defPos('+i+',this.value)">'+POSICOES.map(p=>'<option'+(p===d.pos?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select>'
+   +'<input value="'+esc(d.obs)+'" placeholder="Ex.: vazamento em 6 bar" oninput="defObs('+i+',this.value)">'
+   +'<button class="danger" onclick="removeDefeito('+i+')">Remover</button></div>'}).join('');
+ }
+ atualizaDefTotais();
+}
+function defGrupo(i,g){const d=defeitosLanc[i];if(!d)return;d.item=groups[g][0];renderDefeitos()}
+function defItem(i,v){const d=defeitosLanc[i];if(!d)return;d.item=v;atualizaDefTotais()}
+function defQtd(i,v){const d=defeitosLanc[i];if(!d)return;d.qtd=n(v);atualizaDefTotais()}
+function defPos(i,v){const d=defeitosLanc[i];if(!d)return;d.pos=v}
+function defObs(i,v){const d=defeitosLanc[i];if(!d)return;d.obs=v}
+function totaisDef(){
+ let t=0,c=0;defeitosLanc.forEach(d=>{const q=n(d.qtd);t+=q;if(collectorComponentNames.includes(d.item))c+=q});
+ return {t,c};
+}
+function atualizaDefTotais(){
+ const x=totaisDef();
+ if($('defectTotal'))$('defectTotal').textContent=fmt(x.t);
+ if($('collectorTotal'))$('collectorTotal').textContent=fmt(x.c);
+ if($('esTotal'))$('esTotal').textContent=fmt(x.t);
+ if($('esColTotal'))$('esColTotal').textContent=fmt(x.c);
+ if($('esPoints'))$('esPoints').textContent=fmt(esPontos());
+}
+function esPontos(){return n($('esRows').value)*n($('esHeight').value)*n($('esQty').value)}
+/* ---------- CRUD das fichas ---------- */
+function delFicha(){
+ const id=$('fcIdx').value;if(!id){closeFicha();return}
+ if(!confirm('Excluir a ficha '+id+'?'))return;
+ const k=$('fichaKind').value;
+ store.ncs=store.ncs.filter(x=>String(x.id)!==String(id));
+ store.retrabalhos=store.retrabalhos.filter(x=>String(x.id)!==String(id));
+ store.reclamacoes=store.reclamacoes.filter(x=>String(x.id)!==String(id));
+ store.capas.forEach(c=>{if(String(c.ncId)===String(id))c.ncId=''});
+ persist();audit(k,id,'exclusao','Ficha excluída');alert('Ficha excluída.');closeFicha();renderNovos();
+}
+function delArr(kind,id){
+ if(!confirm('Excluir este registro?'))return;
+ store[kind]=store[kind].filter(x=>String(x.id)!==String(id));
+ persist();audit(kind,id,'exclusao','Registro removido');renderNovos();
+}
+function delCap(id){delArr('capas',id)}
+/* ---------- edição auxiliar ---------- */
+function editCP(id){const c=store.capas.find(x=>String(x.id)===String(id));if(!c)return;showTab('actions');
+ const set=(i,v)=>{const e=$(i);if(e)e.value=v==null?'':v};
+ $('cpid').value=c.id;set('cpType',c.type);set('cpNc',c.ncId);set('cpRec',c.recId);set('cpOwner',c.owner);set('cpDue',c.due);
+ set('cpStatus',c.status);set('cpPri',c.priority);set('cpEvid',c.evidence);set('cpDesc',c.desc);}
+function editCal(id){const c=store.calibs.find(x=>String(x.id)===String(id));if(!c)return;showTab('calib');
+ const set=(i,v)=>{const e=$(i);if(e)e.value=v==null?'':v};
+ $('calid').value=c.id;set('calName',c.name);set('calTag',c.tag);set('calMfr',c.mfr);set('calSerial',c.serial);set('calLoc',c.loc);
+ set('calOwner',c.owner);set('calLast',c.last);set('calPeriod',c.period);set('calStatus',c.status);set('calNote',c.note);}
+function editTr(id){const c=store.trainings.find(x=>String(x.id)===String(id));if(!c)return;showTab('training');
+ const set=(i,v)=>{const e=$(i);if(e)e.value=v==null?'':v};
+ $('trid').value=c.id;set('trName',c.name);set('trReg',c.reg);set('trRole',c.role);set('trCourse',c.course);
+ set('trDate',c.date);set('trPeriod',c.period);set('trInstr',c.instr);set('trStatus',c.status);}
+function editDoc(id){const c=store.docs.find(x=>String(x.id)===String(id));if(!c)return;showTab('docs');
+ const set=(i,v)=>{const e=$(i);if(e)e.value=v==null?'':v};
+ $('docid').value=c.id;set('docCode',c.code);set('docTitle',c.title);set('docType',c.type);set('docVer',c.version);
+ set('docDate',c.date);set('docNext',c.next);set('docAuthor',c.author);set('docApprover',c.approver);set('docStatus',c.status);}
+function editRule(id){const c=store.rules.find(x=>String(x.id)===String(id));if(!c)return;showTab('alerts');
+ const set=(i,v)=>{const e=$(i);if(e)e.value=v==null?'':v};
+ $('rlid').value=c.id;set('rlName',c.name);set('rlType',c.type);set('rlGroup',c.group);set('rlThreshold',c.threshold);set('rlSev',c.sev);set('rlMsg',c.msg);}
+function markRead(id){const a=store.alerts.find(x=>String(x.id)===String(id));if(!a)return;a.read=!a.read;persist();renderNovos()}
+/* ---------- teste de estanqueidade ---------- */
+function estanqueLimpar(){
+ defeitosLanc=[];renderDefeitos();
+ ['esOp','esModel','esLine','esLot','esObs','esInstrumento','esCert'].forEach(i=>{if($(i))$(i).value=''});
+ if($('esDate'))$('esDate').value=today();
+ if($('esQty'))$('esQty').value=1;if($('esRows'))$('esRows').value=3;if($('esHeight'))$('esHeight').value=10;
+ if($('esResultado'))$('esResultado').value='Aprovado';atualizaDefTotais();
+}
+function estanqueSalvar(abrirFicha){
+ const v=i=>$(i)?$(i).value.trim():'';
+ if(!v('esModel')||!v('esOp')||!v('esTester')||!v('esTesterReg')){alert('Informe OP, modelo, testador e matrícula.');return}
+ const x=totaisDef();
+ const r={id:Date.now(),date:v('esDate')||today(),shift:v('esShift'),tester:v('esTester'),testerReg:v('esTesterReg'),
+  op:v('esOp'),model:v('esModel'),type:v('esType'),line:v('esLine'),qty:n(v('esQty')),lot:n(v('esLot')),
+  rows:n(v('esRows')),height:n(v('esHeight')),curves:v('esTester'),curvesReg:v('esTesterReg'),
+  front:v('esTester'),frontReg:v('esTesterReg'),bottom:v('esTester'),bottomReg:v('esTesterReg'),
+  collectorWelder:v('esTester'),collectorWelderReg:v('esTesterReg'),
+  points:esPontos(),defectsTotal:x.t,collectorTotal:x.c,
+  defects:Object.fromEntries(defectNames.map(k=>[k,0])),
+  detalhes:defeitosLanc.filter(d=>n(d.qtd)>0).map(d=>({item:d.item,qtd:n(d.qtd),pos:d.pos,obs:d.obs})),
+  pressao:n(v('esPressao')),tempo:n(v('esTempo')),instrumento:v('esInstrumento'),certificado:v('esCert'),
+  resultado:v('esResultado'),obs:v('esObs'),tipoTeste:'Estanqueidade',
+  created_at:nowIso(),author:whoami()};
+ r.detalhes.forEach(d=>{r.defects[d.item]=(r.defects[d.item]||0)+d.qtd});
+ r.defects.total=x.t;
+ data.push(r);save();audit('registro',r.id,'criacao','Teste de estanqueidade — OP '+r.op);
+ if(r.resultado!=='Aprovado'&&r.defectsTotal>0)pushAlert(alerta(r.resultado==='Reprovado'?'critico':'aviso','Peça '+(r.resultado==='Reprovado'?'reprovada':'aprovada com retrabalho')+' no teste de estanqueidade','OP '+r.op+' · '+r.model+' · '+r.defectsTotal+' defeito(s) · linha '+r.line,r.id,'registro'));
+ persist();render();renderNovos();
+ estanque=null;
+ if(abrirFicha||r.resultado==='Reprovado'){openNCFromRecord(r);alert('Teste salvo. Ficha aberta vinculada à peça.')}
+ else alert('Teste de estanqueidade salvo.');
+ estanqueLimpar();
+}
+function renderEstanque(){
+ const list=data.filter(r=>r.tipoTeste==='Estanqueidade').slice(-15).reverse();
+ if($('esTable'))$('esTable').innerHTML=list.length?table(['Data','OP','Modelo','Linha','Peças','Pressão','Tempo','Defeitos','Resultado','Instrumento'],
+  list.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.op)+'</td><td>'+esc(r.model)+'</td><td>'+esc(r.line)+'</td><td>'+fmt(r.qty)+'</td><td>'+esc(r.pressao||'')+' bar</td><td>'+esc(r.tempo||'')+' s</td><td>'+fmt(computeRecordTotal(r))+'</td><td>'+statusTag(r.resultado||'Aprovado')+'</td><td>'+esc(r.instrumento||'—')+'</td></tr>').join('')):'<tr><td>Nenhum teste de estanqueidade registrado.</td></tr>';
+}
+window.addDefeito=addDefeito;window.removeDefeito=removeDefeito;window.defGrupo=defGrupo;window.defItem=defItem;
+window.defQtd=defQtd;window.defPos=defPos;window.defObs=defObs;window.delFicha=delFicha;
+window.showFichaTab=showFichaTab;window.estanqueLimpar=estanqueLimpar;window.renderEstanque=renderEstanque;
+function showFichaTab(k){modoFicha=k;document.querySelectorAll('.fichatab').forEach(b=>b.classList.toggle('active',b.dataset.fk===k));renderFichaHead();renderNC();
+ const f=fichaAtual();$('ncPanelTitle').textContent=f.nome+' — '+f.desc;renderNovos()}
+
+function init(){renderDefects();fillModels();let ys=[...new Set([...data.map(r=>String(r.date).slice(0,4)),...store.ncs.map(r=>String(r.date).slice(0,4)),String(new Date().getFullYear())])].filter(Boolean).sort();$('year').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');$('year').value=ys[ys.length-1];$('year').onchange=render;$('month').onchange=render;clearForm();render();bindNovos();if(!boot()){startLocal()}}init();
+</script></body></html>
